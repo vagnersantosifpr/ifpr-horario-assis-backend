@@ -1,0 +1,49 @@
+// src/models/ConstraintTeachersMinGapsBetweenOrderedPairOfActivityTags.ts
+
+import FirstSecondActivityTag from './FirstSecondActivityTag';
+
+/**
+ * Represents the ConstraintTeachersMinGapsBetweenOrderedPairOfActivityTags constraint in FET.
+ * Ensures a minimum number of gaps between activities of two specified tags, in a specific order.
+ */
+class ConstraintTeachersMinGapsBetweenOrderedPairOfActivityTags extends FirstSecondActivityTag {
+    minGaps: number;
+
+    /**
+     * Creates an instance of ConstraintTeachersMinGapsBetweenOrderedPairOfActivityTags.
+     * @param firstActivityTag The name of the first activity tag.
+     * @param secondActivityTag The name of the second activity tag.
+     * @param minGaps The minimum number of gaps.
+     * @param weightPercentage The weight percentage (defaults to 100).
+     * @param active Whether the constraint is active (defaults to true).
+     * @param comments Additional comments (defaults to "").
+     */
+    constructor(
+        firstActivityTag: string,
+        secondActivityTag: string,
+        minGaps: number,
+        weightPercentage: number = 100,
+        active: boolean = true,
+        comments: string = ""
+    ) {
+        super("ConstraintTeachersMinGapsBetweenOrderedPairOfActivityTags", firstActivityTag, secondActivityTag, weightPercentage, active, comments); // Note: multLine defaults to true
+        this.minGaps = minGaps;
+    }
+
+    /**
+     * Generates the XML string for the constraint.
+     * @param extras Additional XML content strings.
+     * @param ident The indentation level.
+     * @returns The XML string.
+     */
+    getXML(extras: string[] = [], ident: number = 0): string {
+        const xml: string[] = [];
+        xml.push(this.s(ident + 1) + this.wapperXml("MinGaps", this.minGaps));
+        for (const e of extras) {
+            xml.push(e);
+        }
+        return super.getXML(xml, ident);
+    }
+}
+
+export default ConstraintTeachersMinGapsBetweenOrderedPairOfActivityTags;
