@@ -1,0 +1,261 @@
+{
+    "teacherRules": [
+        {
+            "type": "ConstraintActivitiesPreferredTimeSlots",
+            "active": true,
+            "details": {
+                "translation": "Define uma lista de dias e horários onde um professor PREFERE dar suas aulas.",
+                "explanation": "CHAVE GERAL: Afeta TODAS as regras de horários preferenciais de professores. Desativar aqui desativa para todos."
+            }
+        },
+        {
+            "type": "ConstraintTeacherNotAvailableTimes",
+            "active": true,
+            "details": {
+                "translation": "Define uma lista de dias e horários onde um professor ESTÁ INDISPONÍVEL (não pode dar aulas).",
+                "explanation": "CHAVE GERAL: Afeta TODAS as restrições de indisponibilidade de professores. Desativar aqui remove o bloqueio de agenda de todos eles."
+            }
+        },
+        {
+            "type": "ConstraintTeachersMaxDaysPerWeek",
+            "active": true,
+            "details": {
+                "translation": "Define o número máximo de dias de trabalho por semana para TODOS os professores.",
+                "explanation": "No seu arquivo, está configurado para um máximo de 4 dias por semana."
+            }
+        },
+        {
+            "type": "ConstraintTeacherMaxDaysPerWeek",
+            "active": true,
+            "details": {
+                "translation": "Define o número máximo de dias de trabalho por semana para determinado docente.",
+                "explanation": "No seu arquivo, pode estar configurado para um máximo de 4 dias por semana."
+            }
+        },
+        {
+            "type": "ConstraintTeacherMinRestingHours",
+            "active": true,
+            "details": {
+                "translation": "Regra ConstraintTeacherMinRestingHours adicionada automaticamente.",
+                "explanation": "Esta regra foi adicionada automaticamente com base na análise do XML."
+            }
+        }
+    ],
+    "courseRules": [
+        {
+            "type": "MakeActivitiesGeminated",
+            "active": false,
+            "details": {
+                "translation": "MakeActivitiesGeminated",
+                "explanation": "MakeActivitiesGeminated"
+            }
+        },
+        {
+            "type": "ActivitiesSameStartTime",
+            "active": true,
+            "details": {
+                "translation": "Forçar Atividades a Começar no Mesmo Horário.",
+                "explanation": "Regra de alta restrição que força um conjunto de atividades, encontradas através do filtro, a serem alocadas exatamente no mesmo dia e no mesmo horário de início. Todas as atividades afetadas começarão simultaneamente."
+            }
+        },
+        {
+            "type": "ConstraintTwoActivitiesGrouped",
+            "active": true,
+            "details": {
+                "translation": "MASTER SWITCH: Agrupa duas atividades para que sejam tratadas como uma única unidade. Desativar aqui desativa todas as instâncias desta regra.",
+                "explanation": "Esta é uma chave mestra para todas as restrições de agrupamento de duas atividades."
+            }
+        },
+        {
+            "type": "ConstraintTwoActivitiesOrderedIfSameDay",
+            "active": true,
+            "details": {
+                "translation": "Se duas aulas ocorrem no mesmo dia, garante que uma venha antes da outra.",
+                "explanation": "Usada para aulas duplas divididas. Garante que a 'Parte 1' venha antes da 'Parte 2'."
+            }
+        },
+        {
+            "type": "ConstraintMinDaysBetweenActivities",
+            "active": true,
+            "details": {
+                "translation": "Garante um número mínimo de dias de separação entre um conjunto de aulas.",
+                "explanation": "Usada para espaçar aulas da mesma disciplina ao longo da semana."
+            }
+        },
+        {
+            "type": "ConstraintActivityPreferredRoom",
+            "active": true,
+            "details": {
+                "translation": "ConstraintActivityPreferredRoom - ",
+                "explanation": "ConstraintActivityPreferredRoom",
+                "anotacao_teste": "O problema ESTÁ nas preferências de Sala das Atividades essa TAG"
+            }
+        },
+        {
+            "type": "ConstraintStudentsSetHomeRooms",
+            "active": true,
+            "details": {
+                "translation": "ConstraintStudentsSetHomeRooms - ",
+                "explanation": "ConstraintStudentsSetHomeRooms",
+                "anotacao_teste": ""
+            }
+        }
+    ],
+    "classRules": [
+        {
+            "type": "ConstraintStudentsSetNotAvailableTimes",
+            "active": true,
+            "details": {
+                "translation": "Define horários em que uma TURMA INTEIRA está indisponível.",
+                "explanation": "CHAVE GERAL: Afeta TODAS as restrições de indisponibilidade de turmas. Ex: Turmas do matutino ficam indisponíveis à tarde/noite."
+            }
+        },
+        {
+            "type": "ConstraintStudentsSetEarlyMaxBeginningsAtSecondHour",
+            "active": false,
+            "details": {
+                "translation": "Limita o número de vezes que uma turma pode começar o dia no segundo horário (tendo o primeiro vago).",
+                "explanation": "Evita 'janelas' no início do dia. Ex: 'A turma pode ter no máximo 1 dia começando no segundo horário'."
+            }
+        },
+        {
+            "type": "ConstraintStudentsSetIntervalMaxDaysPerWeek",
+            "active": true,
+            "details": {
+                "translation": "Define o número máximo de dias por semana que uma turma pode ter aulas em um intervalo de tempo específico.",
+                "explanation": "Útil para cursos modulares ou de turno específico. Ex: 'A turma de Agroecologia pode ter aulas à tarde em no máximo 2 dias'."
+            }
+        },
+        {
+            "type": "ConstraintStudentsSetMaxGapsPerWeek",
+            "active": true,
+            "details": {
+                "translation": "Limita o número total de 'janelas' (horários vagos entre aulas) que uma turma pode ter na semana.",
+                "explanation": "Ajuda a compactar o horário dos alunos para evitar longos períodos de espera no campus."
+            }
+        },
+        {
+            "type": "ConstraintStudentsSetMaxHoursDaily",
+            "active": false,
+            "details": {
+                "translation": "Define o número máximo de horas de aula que uma turma pode ter em um único dia.",
+                "explanation": "Previne sobrecarga e dias excessivamente longos para os alunos."
+            }
+        },
+        {
+            "type": "ConstraintStudentsSetMinHoursDaily",
+            "active": true,
+            "details": {
+                "translation": "Define o número mínimo de horas de aula que uma turma deve ter em um dia letivo.",
+                "explanation": "Evita que os alunos precisem ir ao campus para ter apenas uma ou duas aulas isoladas."
+            }
+        },
+        {
+            "type": "ConstraintTwoActivitiesConsecutive",
+            "active": true,
+            "details": {
+                "translation": "Força duas aulas a serem em horários consecutivos (coladas), sem intervalo.",
+                "explanation": "CHAVE GERAL: Principal uso é para criar aulas duplas (geminadas) para a mesma turma."
+            }
+        }
+    ],
+    "genericRules": [
+        {
+            "type": "ConstraintBasicCompulsoryTime",
+            "Weight_Percentage": 100,
+            "active": true,
+            "details": {
+                "translation": "Restrição Fundamental do FET: Todas as atividades devem ter um horário.",
+                "explanation": "Esta é a regra principal que força o FET a alocar todas as aulas. NUNCA deve ser desativada."
+            }
+        },
+        {
+            "type": "ConstraintTeachersMinGapsBetweenOrderedPairOfActivityTags",
+            "active": true,
+            "details": {
+                "translation": "Define um intervalo mínimo entre atividades com tags diferentes (ex: entre turnos).",
+                "explanation": "Garante o tempo de deslocamento/descanso entre turnos, como Matutino -> Noturno ou Assis -> Biopark."
+            }
+        },
+        {
+            "type": "ConstraintTeachersMinRestingHours",
+            "active": true,
+            "details": {
+                "translation": "Define um tempo mínimo de descanso entre o fim de um dia de trabalho e o início do próximo para TODOS os professores.",
+                "explanation": "Garante o descanso mínimo entre jornadas. No seu arquivo, está configurado para 4 slots de tempo."
+            }
+        },
+        {
+            "type": "ConstraintBreakTimes",
+            "active": true,
+            "details": {
+                "translation": "Define os horários de intervalo como indisponíveis para aulas.",
+                "explanation": "Impede que o FET aloque aulas durante os horários marcados como 'Intervalo'."
+            }
+        },
+        {
+            "type": "ConstraintActivitiesOccupyMaxTimeSlotsFromSelection",
+            "active": true,
+            "details": {
+                "translation": "De uma lista de horários selecionados, um conjunto de atividades pode ocupar no máximo 'X' deles.",
+                "explanation": "Flexível. Ex: 'Das aulas de Educação Física (que podem ser na segunda ou quarta), no máximo 1 pode ocorrer nesses dias'."
+            }
+        },
+        {
+            "type": "ConstraintActivitiesPreferredStartingTimes",
+            "active": false,
+            "details": {
+                "translation": "Define uma lista de horários PREFERENCIAIS para o INÍCIO de um conjunto de atividades.",
+                "explanation": "Focado apenas na primeira aula de uma atividade. Afeta onde a aula pode começar."
+            }
+        },
+        {
+            "type": "ConstraintActivitiesSameStartingDay",
+            "active": true,
+            "details": {
+                "translation": "Força um conjunto de atividades a ocorrerem no mesmo dia, mas não necessariamente no mesmo horário.",
+                "explanation": "Usada para agrupar atividades de um mesmo projeto ou professor em um único dia."
+            }
+        },
+        {
+            "type": "ConstraintActivityPreferredStartingTime",
+            "active": true,
+            "details": {
+                "translation": "Define um horário de INÍCIO preferencial para UMA atividade específica.",
+                "explanation": "Usado para fixar ou sugerir fortemente onde UMA aula específica deve começar."
+            }
+        },
+        {
+            "type": "ConstraintActivityPreferredStartingTimes",
+            "active": false,
+            "details": {
+                "translation": "Define VÁRIOS horários de INÍCIO preferenciais para UMA atividade específica.",
+                "explanation": "Oferece mais de uma opção para o horário de início de uma aula específica."
+            }
+        },
+        {
+            "type": "ConstraintMinGapsBetweenActivities",
+            "active": true,
+            "details": {
+                "translation": "Define um número mínimo de 'janelas' (intervalos) entre duas ou mais atividades.",
+                "explanation": "Usado para afastar aulas. Ex: 'Deve haver pelo menos 2 aulas de intervalo entre a aula de Física e a de Cálculo'."
+            }
+        },
+        {
+            "type": "ConstraintTwoActivitiesGrouped",
+            "active": true,
+            "details": {
+                "translation": "Agrupa duas aulas para que sempre ocorram no mesmo dia e horário, para turmas diferentes (aulas geminadas).",
+                "explanation": "Usada para aulas práticas onde a mesma matéria é dada para turmas diferentes simultaneamente."
+            }
+        },
+        {
+            "type": "ConstraintTeacherMaxDaysPerWeek",
+            "active": true,
+            "details": {
+                "translation": "Define o número máximo de dias de trabalho por semana para TODOS os professores.",
+                "explanation": "No seu arquivo, está configurado para um máximo de 4 dias por semana."
+            }
+        }
+    ]
+}

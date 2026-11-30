@@ -1,0 +1,954 @@
+[
+  {
+    "nome": "Alex Miyamoto Mussi",
+    "area": "Elétrica",
+    "macroarea": "Elétrica",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 11.4,
+    "observacoes": "de 14/04/2025 à 13/07/2025."
+  },
+  {
+    "nome": "Alex Soares de Brito",
+    "area": "Física",
+    "macroarea": "Física",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Pesquisa, Extensão e Inovação",
+    "fatorRCHP": 11.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Alexandre José Schumacher",
+    "area": "Gestão",
+    "macroarea": "Administração",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 10.2,
+    "observacoes": null
+  },
+  {
+    "nome": "Alexandre Roberto Valcarenghi",
+    "area": "Geografia",
+    "macroarea": "Geografia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.3,
+    "observacoes": null
+  },
+  {
+    "nome": "Alexandre Rodrigues Monge",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 6.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Álvaro José de Almeida Araújo",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "40",
+    "funcao": null,
+    "fatorRCHP": 6.7,
+    "observacoes": "tempo máximo de contrato de 24/02/2025 à 23/02/2027, contrato atual até 23/02/2026"
+  },
+  {
+    "nome": "André Alexandre Valentini",
+    "area": "História",
+    "macroarea": "História",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "40",
+    "funcao": null,
+    "fatorRCHP": 7.3,
+    "observacoes": "tempo máximo de contrato de 22/10/2024 à 21/10/2026, contrato atual até 21/10/2025"
+  },
+  {
+    "nome": "Andrey Felipe Martins",
+    "area": "Letras/Inglês",
+    "macroarea": "Letras",
+    "limiteAulas": {
+      "min": 12,
+      "max": 28
+    },
+    "metaChAula": 14,
+    "regimeTrabalho": "PSS",
+    "funcao": null,
+    "fatorRCHP": 14.4,
+    "observacoes": null
+  },
+  {
+    "nome": "Antonio Cesar Godoy",
+    "area": "Química",
+    "macroarea": "Química",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 11.7,
+    "observacoes": "Coordenador"
+  },
+  {
+    "nome": "Beatriz de Souza Gonçalves Proença",
+    "area": "Alimentos",
+    "macroarea": "Alimentos",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 18,
+    "regimeTrabalho": "20",
+    "funcao": null,
+    "fatorRCHP": 18,
+    "observacoes": null
+  },
+  {
+    "nome": "Caroline Domingues Porto do Nascimento Barbieri",
+    "area": "Engenharia de Software",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 6.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Celina de Oliveira Barbosa Gomes",
+    "area": "Letras/Inglês",
+    "macroarea": "Letras",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 14,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 14.4,
+    "observacoes": null
+  },
+  {
+    "nome": "Cosme Oliveira da Silva",
+    "area": "Química",
+    "macroarea": "Química",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 12,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Danilo Hungaro Micheletti",
+    "area": "Elétrica",
+    "macroarea": "Elétrica",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 11,
+    "regimeTrabalho": "40",
+    "funcao": null,
+    "fatorRCHP": 11.4,
+    "observacoes": "tempo máximo de contrato de 19/06/2024 à 18/06/2026, contrato atual até 18/12/2025"
+  },
+  {
+    "nome": "Darlan Roque Dapieve",
+    "area": "Mecânica",
+    "macroarea": "Mecânica",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Diego Armando Amaro da Silva",
+    "area": "Agronomia",
+    "macroarea": "Agro",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 9.8,
+    "observacoes": null
+  },
+  {
+    "nome": "Douglas Barbosa Sousa",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 6.7,
+    "observacoes": "Coordenador do Curso de Análise e Desenvolvimento de Sistemas, portaria do reitor 126/2024"
+  },
+  {
+    "nome": "Elenice Josefa Kolancko Setti",
+    "area": "Matemática",
+    "macroarea": "Matemática",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 13.8,
+    "observacoes": "Coordenadora Pós Matemática, portaria interna 157/18\n "
+  },
+  {
+    "nome": "Eliana Peliçon Pereira Figueira",
+    "area": "Biologia",
+    "macroarea": "Biologia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 11,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.3,
+    "observacoes": null
+  },
+  {
+    "nome": "Elias Franco",
+    "area": "Agronomia",
+    "macroarea": "Agro",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 9.8,
+    "observacoes": null
+  },
+  {
+    "nome": "Elizangela Mendes Pereira",
+    "area": "Matemática",
+    "macroarea": "Matemática",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 14,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 13.8,
+    "observacoes": null
+  },
+  {
+    "nome": "Everaldo Lorensetti",
+    "area": "Sociologia",
+    "macroarea": "Sociologia",
+    "limiteAulas": {
+      "min": 2,
+      "max": 7
+    },
+    "metaChAula": 2,
+    "regimeTrabalho": "DE",
+    "funcao": "Diretor de Ensino, Pesquisa, Extensão e Inovação",
+    "fatorRCHP": 12.5,
+    "observacoes": "Diretor de Ensino Pesquisa e Extensão, portaria do reitor 380/2024"
+  },
+  {
+    "nome": "Fábio Fernandes da Silva",
+    "area": "Mecânica",
+    "macroarea": "Mecânica",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Fernanda da Silva Ferreira",
+    "area": "Agronomia",
+    "macroarea": "Agro",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "40",
+    "funcao": null,
+    "fatorRCHP": 9.8,
+    "observacoes": "tempo máximo de contrato de 10/03/2025 à 09/03/2027, contrato atual até 09/03/2026"
+  },
+  {
+    "nome": "Franciele Fernandes Baliero",
+    "area": "Educação Física",
+    "macroarea": "Educação Física",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 8,
+    "observacoes": "Portaria Reitor 233/22, de 17/03/2022 à 12/07/2025"
+  },
+  {
+    "nome": "Haroldo Yutaka Misunaga",
+    "area": "Administração",
+    "macroarea": "Administração",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 10.2,
+    "observacoes": null
+  },
+  {
+    "nome": "Humberto Fioravante Ferro",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 6.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Jael dos Santos",
+    "area": "História",
+    "macroarea": "História",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.3,
+    "observacoes": null
+  },
+  {
+    "nome": "Jair Fajardo Junior",
+    "area": "Elétrica",
+    "macroarea": "Elétrica",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 11,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.4,
+    "observacoes": null
+  },
+  {
+    "nome": "Jhones Donizetti Mendes",
+    "area": "Geografia",
+    "macroarea": "Geografia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.3,
+    "observacoes": null
+  },
+  {
+    "nome": "Jonatan Ismael Eisermann",
+    "area": "Matemática",
+    "macroarea": "Matemática",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 14,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 13.8,
+    "observacoes": null
+  },
+  {
+    "nome": "José Jurandir Pereira Junior",
+    "area": "Filosofia",
+    "macroarea": "Filosofia",
+    "limiteAulas": {
+      "min": 12,
+      "max": 17
+    },
+    "metaChAula": 13,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador do NEABI",
+    "fatorRCHP": 12.5,
+    "observacoes": null
+  },
+  {
+    "nome": "José Provetti Júnior",
+    "area": "Filosofia",
+    "macroarea": "Filosofia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 13,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 12.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Josiane Paula Maltauro",
+    "area": "Artes",
+    "macroarea": "Artes",
+    "limiteAulas": {
+      "min": 12,
+      "max": 17
+    },
+    "metaChAula": 9,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenadora do NAC",
+    "fatorRCHP": 8.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Juliano da Rocha Queiroz",
+    "area": "Elétrica",
+    "macroarea": "Elétrica",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 11.4,
+    "observacoes": "Coordenador do curso de Eletrotécnica portaria do Reitor 1380/25"
+  },
+  {
+    "nome": "Karina Dias Espartosa",
+    "area": "Biologia",
+    "macroarea": "Biologia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 11,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.3,
+    "observacoes": null
+  },
+  {
+    "nome": "Kátia Cristiane Kobus Novaes",
+    "area": "Letras/Inglês",
+    "macroarea": "Letras",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 14,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 14.4,
+    "observacoes": null
+  },
+  {
+    "nome": "Keyla Christina Almeida Portela",
+    "area": "Secretariado",
+    "macroarea": "Administração",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 10.2,
+    "observacoes": null
+  },
+  {
+    "nome": "Kleber Augusto Michalichem",
+    "area": "Educação Física",
+    "macroarea": "Educação Física",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 8,
+    "observacoes": null
+  },
+  {
+    "nome": "Leandro Luiz Borges",
+    "area": "Biologia",
+    "macroarea": "Biologia",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 11.3,
+    "observacoes": "Coordenador do curso técnico em Alimentos, portaria do Reitor 1159/2023"
+  },
+  {
+    "nome": "Lechan Colares Santos",
+    "area": "Administração",
+    "macroarea": "Administração",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 10.2,
+    "observacoes": null
+  },
+  {
+    "nome": "Leiliane Cristine de Souza",
+    "area": "Zootecnia",
+    "macroarea": "Zootecnia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 11,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11,
+    "observacoes": null
+  },
+  {
+    "nome": "Leocadia Candido da Silva",
+    "area": "Administração",
+    "macroarea": "Administração",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 10.2,
+    "observacoes": null
+  },
+  {
+    "nome": "Luís Henrique Manosso Von Mecheln",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 6.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Luiz Inácio Chaves",
+    "area": "Mecânica",
+    "macroarea": "Mecânica",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Marcos Rogério Oliveira",
+    "area": "Veterinário",
+    "macroarea": "Veterinário",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": null,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 0,
+    "observacoes": null
+  },
+  {
+    "nome": "Mario Eduardo de Barros Gomes Nunes da Silva",
+    "area": "Automação",
+    "macroarea": "Automação",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7,
+    "observacoes": null
+  },
+  {
+    "nome": "Mauro Cesar de Souza Siena",
+    "area": "Matemática",
+    "macroarea": "Matemática",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 13.8,
+    "observacoes": "Coordenador do Curso Técnico em Comério, Portaria do Reitor 1141/2023"
+  },
+  {
+    "nome": "Michelli Cristina Galli",
+    "area": "Letras/Espanhol",
+    "macroarea": "Letras",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 14.4,
+    "observacoes": "Coordenador do Curso Técnico em Agropecuária, Portaria do reitor  1154/2023"
+  },
+  {
+    "nome": "Octavio Henrique Viana",
+    "area": "Agronomia",
+    "macroarea": "Agro",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 10,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 9.8,
+    "observacoes": "Chefe Seção Estágios e Relações Comunitárias, Portaria do reitor 836/2021"
+  },
+  {
+    "nome": "Olavo Henrique Vieira Veiga",
+    "area": "Sociologia",
+    "macroarea": "Sociologia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 13,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 12.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Olavo José Luiz Junior",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 6.7,
+    "observacoes": "Portraia do Reitor 1094/2023 - de  01/08/2023 à 13/06/2025"
+  },
+  {
+    "nome": "Paula Fabiane de Souza",
+    "area": "Educação Especial",
+    "macroarea": "Educação",
+    "limiteAulas": {
+      "min": 8,
+      "max": 13
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenadora do NAPNE",
+    "fatorRCHP": 7.5,
+    "observacoes": "Coordenadora do NAPNE, portaria do Reitor 956/2025"
+  },
+  {
+    "nome": "Pedro Leites Junior",
+    "area": "Letras/Português",
+    "macroarea": "Letras",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 14,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 14.4,
+    "observacoes": null
+  },
+  {
+    "nome": "Rafael Gil Ferques",
+    "area": "Ciências da Computação",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 6.7,
+    "observacoes": "Portaria do Reitor 1275/2023 - de 29/08/2023 à 20/02/2026"
+  },
+  {
+    "nome": "Rafael Luis Bartz",
+    "area": "Ciências da Computação",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 6.7,
+    "observacoes": "Coordenador Curso Técnico em Desenvolvimento de Sistemas, portaria do reitor 126/2023"
+  },
+  {
+    "nome": "Renato Lada Guerreiro",
+    "area": "Geografia",
+    "macroarea": "Geografia",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador do CR",
+    "fatorRCHP": 7.3,
+    "observacoes": null
+  },
+  {
+    "nome": "Roberto Haruyoshi Ito",
+    "area": "Zootecnia",
+    "macroarea": "Zootecnia",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 11,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11,
+    "observacoes": null
+  },
+  {
+    "nome": "Sabrina Kerkhoff",
+    "area": "Química",
+    "macroarea": "Química",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 12,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Sergio Ricardo Ferrazoli",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 6.7,
+    "observacoes": "Coordenador Curso Técnico em Informática para Internet, portaria do reitor 1007/2024"
+  },
+  {
+    "nome": "Sérgio Takahashi",
+    "area": "Mecânica",
+    "macroarea": "Mecânica",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Simone de Miranda",
+    "area": "Artes",
+    "macroarea": "Artes",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 9,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 8.5,
+    "observacoes": null
+  },
+  {
+    "nome": "Suzane Conceição Pantolfi Tostes",
+    "area": "História",
+    "macroarea": "História",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 7,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 7.3,
+    "observacoes": "de    10/10/2024 à 09/04/2025"
+  },
+  {
+    "nome": "Tiago Amaral Silva",
+    "area": "Educação Física",
+    "macroarea": "Educação Física",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Curso",
+    "fatorRCHP": 8,
+    "observacoes": "Portaria do Reitor 11/2023, de 28/01/2023 à 15/03/2025."
+  },
+  {
+    "nome": "Vagner Simões Santos",
+    "area": "Informática",
+    "macroarea": "TIC",
+    "limiteAulas": {
+      "min": 4,
+      "max": 10
+    },
+    "metaChAula": 8,
+    "regimeTrabalho": "DE",
+    "funcao": "Coordenador de Ensino",
+    "fatorRCHP": 6.7,
+    "observacoes": "Chefe da Seção deInovação e Empreendedorismo, Portaria 469/2024"
+  },
+  {
+    "nome": "Vinicius de Souza Lamego",
+    "area": "Física",
+    "macroarea": "Física",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 12,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Vitor Prestes Luzio",
+    "area": "Física",
+    "macroarea": "Física",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 12,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.7,
+    "observacoes": null
+  },
+  {
+    "nome": "Wylliam Salviano Gongora",
+    "area": "Elétrica",
+    "macroarea": "Elétrica",
+    "limiteAulas": {
+      "min": 14,
+      "max": 19
+    },
+    "metaChAula": 11,
+    "regimeTrabalho": "DE",
+    "funcao": null,
+    "fatorRCHP": 11.4,
+    "observacoes": null
+  }
+]

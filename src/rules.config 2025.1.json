@@ -1,0 +1,402 @@
+{
+  "semesters": [
+    {
+      "period": "2023.2",
+      "teacherRules": [
+        {
+          "type": "GroupAndOrderSubjectActivities",
+          "active": true,
+          "comment": "Agrupar e ordenar aulas de Matemática da Prof. Elenice",
+          "teacher": "Elenice Josefa Kolancko Setti",
+          "subject": "Matemática I - 1064",
+          "groupSize": 2
+        },
+        {
+          "type": "GroupAndOrderSubjectActivities",
+          "active": true,
+          "teacher": "Elenice Josefa Kolancko Setti",
+          "subject": "Matemática II - 1231",
+          "groupSize": 2
+        },
+        {
+          "type": "TeacherMaxDaysPerWeek",
+          "teacher": "Alexandre Rodrigues Monge",
+          "maxDays": 2,
+          "active": true,
+          "comment": "Biopark - 2023.2"
+        },
+        {
+          "type": "ConcentrateTeacherActivitiesByTag",
+          "active": true,
+          "comment": "Concentrar aulas dos professores do Biopark",
+          "teachers": [
+            "Alexandre Rodrigues Monge",
+            "Vitor Prestes Luzio",
+            "Cosme Oliveira da Silva"
+          ],
+          "tag": "Biopark",
+          "minHoursDaily": 4
+        },
+        {
+          "type": "TeacherTimeMask",
+          "teacher": "Amilcar Machado Profeta Filho",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65
+          ],
+          "active": true
+        }
+      ],
+      "courseRules": [
+        {
+          "groupName": "TAL2025",
+          "rules": [
+            {
+              "type": "MinGapsBetweenActivitySets",
+              "active": true,
+              "comment": "ALIMENTOS - Afastar aulas Godoy e Marcos",
+              "setA": {
+                "student": "TAL2025",
+                "teacher": "Antonio Cesar Godoy"
+              },
+              "setB": {
+                "student": "TAL2025",
+                "teacher": "Marcos Rogério Oliveira"
+              },
+              "minGaps": 4
+            }
+          ]
+        },
+        {
+          "groupName": "BIO",
+          "rules": [
+            {
+              "type": "NotOverlappingSubjects",
+              "subjects": [
+                "Biogeografia",
+                "Psicologia da educação"
+              ],
+              "active": true,
+              "comment": "Conflitos de matérias da BIO 2023.2"
+            }
+          ]
+        },
+        {
+          "groupName": "BIO",
+          "rules": [
+            {
+              "type": "TwoActivitiesSameDay",
+              "active": true,
+              "comment": "Marcia Aparecida Barbosa - Estágio Biologia",
+              "activityA": {
+                "teacher": "Marcia Aparecida Barbosa",
+                "student": "BIO",
+                "subject": "Estágio curricular supervisionado em biologia"
+              },
+              "activityB": {
+                "teacher": "Marcia Aparecida Barbosa",
+                "student": "BIO",
+                "subject": "Estágio curricular supervisionado em ciências"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "AGO",
+          "rules": [
+            {
+              "type": "ConsecutiveSplitClasses",
+              "studentGroup": "AGO2023",
+              "subjects": [
+                "Desenho técnico e topografia",
+                "Informática instrumental e aplicada"
+              ],
+              "active": true
+            }
+          ]
+        },
+        {
+          "groupName": "ELE_CONFLITOS",
+          "rules": [
+            {
+              "type": "ConflictBetweenActivitySets",
+              "active": true,
+              "comment": "Conflito de horário entre Grazielli e Tiago",
+              "setA": {
+                "teacher": "Grazielli Bueno",
+                "student": "ELE2022"
+              },
+              "setB": {
+                "teacher": "Tiago Henrique dos Santos",
+                "student": "ELE2023,ELM2023"
+              }
+            }
+          ]
+        }
+      ],
+      "classRules": [
+        {
+          "groupName": "COM2025",
+          "rules": [
+            {
+              "type": "ForceActivitiesToShift",
+              "active": true,
+              "comment": "COM2025 - Fundamentos devem ser a tarde",
+              "activityFilter": {
+                "student": "COM2025",
+                "subject": [
+                  "Fundamentos da Administração ",
+                  "Fundamentos da Contabilidade "
+                ]
+              },
+              "shift": "Tarde"
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2024B",
+          "rules": [
+            {
+              "type": "RequireMinActivitiesInSelection",
+              "active": false,
+              "comment": "Regra Greve: Priorizar não-grevistas em slots específicos",
+              "activityFilter": {
+                "student": "IIW2024B",
+                "teacher": [
+                  "Novo professor Informática",
+                  "Sergio Ricardo Ferrazoli"
+                ]
+              },
+              "selectedSlots": [
+                6,
+                7,
+                8,
+                9,
+                20,
+                21,
+                22,
+                23
+              ],
+              "minToOccupy": 8
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2023B",
+          "rules": [
+            {
+              "type": "MinDaysBetweenActivitiesForSubject",
+              "subject": "Linguagens de apresentação e estruturação de conteúdos - 1074",
+              "minDays": 1,
+              "active": true
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2023B",
+          "rules": [
+            {
+              "type": "MinDaysBetweenActivities",
+              "active": true,
+              "studentGroup": "IIW2023B",
+              "subject": "Linguagens de apresentação e estruturação de conteúdos - 1074",
+              "minDays": 1
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2024",
+          "rules": [
+            {
+              "type": "CinemaRule",
+              "active": true,
+              "studentGroup": "AGO2024",
+              "subject": "Cultura e Cinema Nacional II",
+              "comment": "Regra do Cinema para AGO2024"
+            }
+          ]
+        }
+      ],
+      "labRules": []
+    },
+    {
+      "period": "2024.1",
+      "teacherRules": [
+        {
+          "type": "TeacherPreferredTimeSlots",
+          "teacher": "Cesar Gomes de Freitas",
+          "allowedShifts": [
+            "Manha",
+            "Noite"
+          ],
+          "active": true
+        },
+        {
+          "type": "TeacherComplexTimePreference",
+          "active": true,
+          "teacher": "Keitilanger Grisa Hahn",
+          "comment": "Restrição de horário para Keitilanger",
+          "timePreferences": [
+            {
+              "shifts": [
+                "Tarde",
+                "Noite"
+              ]
+            },
+            {
+              "shifts": [
+                "Manha"
+              ],
+              "exceptOnDays": [
+                "Segunda-Feira"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TeacherIntervalMaxDaysPerWeek",
+          "active": true,
+          "teacher": "Juliano da Rocha Queiroz",
+          "tag": "Noturno",
+          "maxDays": 0,
+          "comment": "O cálculo de 'maxDays' será feito no código"
+        },
+        {
+          "type": "TeacherPreferredTimeSlots",
+          "teacher": "Daniele de Almeida Paula",
+          "allowedDays": [
+            "Segunda-Feira",
+            "Terça-Feira",
+            "Quarta-Feira",
+            "Sexta-Feira"
+          ],
+          "ignoredActivities": [
+            "100000002"
+          ],
+          "active": true
+        },
+        {
+          "type": "TeacherActivityTagMinHoursDaily",
+          "teacher": "Juliano da Rocha Queiroz",
+          "tag": "Noturno",
+          "minHours": 4,
+          "allowEmptyDays": true,
+          "active": true
+        }
+      ],
+      "courseRules": [
+        {
+          "groupName": "TGC",
+          "rules": [
+            {
+              "type": "LockActivityInTimeSlot",
+              "subject": "Marketing e Comportamento do Consumidor",
+              "activityIndex": 0,
+              "slotNumber": 11,
+              "active": true
+            },
+            {
+              "type": "LockActivityInTimeSlot",
+              "subject": "Informática e Automação Comercial",
+              "activityIndex": 0,
+              "slotNumber": 13,
+              "active": true
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2023B",
+          "rules": [
+            {
+              "type": "MinDaysBetweenActivities",
+              "active": true,
+              "studentGroup": "IIW2023B",
+              "subject": "Linguagens de apresentação e estruturação de conteúdos - 1074",
+              "minDays": 1
+            }
+          ]
+        }
+      ],
+      "classRules": [],
+      "labRules": []
+    },
+    {
+      "period": "2025.1",
+      "teacherRules": [
+        {
+          "type": "MinGapsBetweenActivitiesForTeachers",
+          "teacherA": "Antonio Cesar Godoy",
+          "teacherB": "Marcos Rogério Oliveira",
+          "studentGroup": "TAL2025",
+          "minGaps": 4,
+          "active": true,
+          "comment": "ALIMENTOS - Afastar aulas Godoy e Marcos"
+        }
+      ],
+      "courseRules": [
+        {
+          "groupName": "COM",
+          "rules": [
+            {
+              "type": "SubjectMustBeInAfternoon",
+              "studentGroup": "COM2025",
+              "subjects": [
+                "Fundamentos da Administração ",
+                "Fundamentos da Contabilidade "
+              ],
+              "active": true
+            }
+          ]
+        }
+      ],
+      "classRules": [],
+      "labRules": []
+    }
+  ]
+}
+
+
+
+,
+        {
+          "groupName": "COM2025",
+          "rules": [
+            {
+              "type": "ForceActivitiesToShift",
+              "active": true,
+              "comment": "COM2025 - Fundamentos devem ser a tarde",
+              "activityFilter": {
+                "student": "COM2025",
+                "subject": [
+                  "Fundamentos da Administração",
+                  "Fundamentos da Contabilidade"
+                ]
+              },
+              "shift": "Tarde"
+            }
+          ]
+        }

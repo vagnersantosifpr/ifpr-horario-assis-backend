@@ -1,0 +1,3057 @@
+{
+  "semesters": [
+    {
+      "period": "2023.2",
+      "teacherRules": [
+        {
+          "type": "GroupAndOrderSubjectActivities",
+          "active": true,
+          "comment": "Agrupar e ordenar aulas de Matemática da Prof. Elenice",
+          "teacher": "Elenice Josefa Kolancko Setti",
+          "subject": "Matemática I - 1064",
+          "groupSize": 2
+        },
+        {
+          "type": "GroupAndOrderSubjectActivities",
+          "active": true,
+          "teacher": "Elenice Josefa Kolancko Setti",
+          "subject": "Matemática II - 1231",
+          "groupSize": 2
+        },
+        {
+          "type": "TeacherMaxDaysPerWeek",
+          "teacher": "Alexandre Rodrigues Monge",
+          "maxDays": 2,
+          "active": true,
+          "comment": "Biopark - 2023.2"
+        },
+        {
+          "type": "ConcentrateTeacherActivitiesByTag",
+          "active": true,
+          "comment": "Concentrar aulas dos professores do Biopark",
+          "teachers": [
+            "Alexandre Rodrigues Monge",
+            "Vitor Prestes Luzio",
+            "Cosme Oliveira da Silva"
+            
+          ],
+          "tag": "Biopark",
+          "minHoursDaily": 4
+        },
+        {
+          "type": "TeacherTimeMask",
+          "teacher": "Amilcar Machado Profeta Filho",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65
+          ],
+          "active": true
+        }
+      ],
+      "courseRules": [
+        {
+          "groupName": "BIO",
+          "rules": [
+            {
+              "type": "NotOverlappingSubjects",
+              "subjects": [
+                "Biogeografia",
+                "Psicologia da educação"
+              ],
+              "active": true,
+              "comment": "Conflitos de matérias da BIO 2023.2"
+            }
+          ]
+        },
+        {
+          "groupName": "BIO",
+          "rules": [
+            {
+              "type": "TwoActivitiesSameDay",
+              "active": true,
+              "comment": "Marcia Aparecida Barbosa - Estágio Biologia",
+              "activityA": {
+                "teacher": "Marcia Aparecida Barbosa",
+                "student": "BIO",
+                "subject": "Estágio curricular supervisionado em biologia"
+              },
+              "activityB": {
+                "teacher": "Marcia Aparecida Barbosa",
+                "student": "BIO",
+                "subject": "Estágio curricular supervisionado em ciências"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "AGO",
+          "rules": [
+            {
+              "type": "ConsecutiveSplitClasses",
+              "studentGroup": "AGO2023",
+              "subjects": [
+                "Desenho técnico e topografia",
+                "Informática instrumental e aplicada"
+              ],
+              "active": true
+            }
+          ]
+        },
+        {
+          "groupName": "ELE_CONFLITOS",
+          "rules": [
+            {
+              "type": "ConflictBetweenActivitySets",
+              "active": true,
+              "comment": "Conflito de horário entre Grazielli e Tiago",
+              "setA": {
+                "teacher": "Grazielli Bueno",
+                "student": "ELE2022"
+              },
+              "setB": {
+                "teacher": "Tiago Henrique dos Santos",
+                "student": "ELE2023,ELM2023"
+              }
+            }
+          ]
+        }
+      ],
+      "classRules": [
+        {
+          "groupName": "IIW2024B",
+          "rules": [
+            {
+              "type": "RequireMinActivitiesInSelection",
+              "active": false,
+              "comment": "Regra Greve: Priorizar não-grevistas em slots específicos",
+              "activityFilter": {
+                "student": "IIW2024B",
+                "teacher": [
+                  "Novo professor Informática",
+                  "Sergio Ricardo Ferrazoli"
+                ]
+              },
+              "selectedSlots": [
+                6,
+                7,
+                8,
+                9,
+                20,
+                21,
+                22,
+                23
+              ],
+              "minToOccupy": 8
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2023B",
+          "rules": [
+            {
+              "type": "MinDaysBetweenActivitiesForSubject",
+              "subject": "Linguagens de apresentação e estruturação de conteúdos - 1074",
+              "minDays": 1,
+              "active": true
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2023B",
+          "rules": [
+            {
+              "type": "MinDaysBetweenActivities",
+              "active": true,
+              "studentGroup": "IIW2023B",
+              "subject": "Linguagens de apresentação e estruturação de conteúdos - 1074",
+              "minDays": 1
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2024",
+          "rules": [
+            {
+              "type": "CinemaRule",
+              "active": true,
+              "studentGroup": "AGO2024",
+              "subject": "Cultura e Cinema Nacional II",
+              "comment": "Regra do Cinema para AGO2024"
+            }
+          ]
+        }
+      ],
+      "labRules": []
+    },
+    {
+      "period": "2024.1",
+      "teacherRules": [
+        {
+          "type": "TeacherPreferredTimeSlots",
+          "teacher": "Cesar Gomes de Freitas",
+          "allowedShifts": [
+            "Manha",
+            "Noite"
+          ],
+          "active": true
+        },
+        {
+          "type": "TeacherComplexTimePreference",
+          "active": true,
+          "teacher": "Keitilanger Grisa Hahn",
+          "comment": "Restrição de horário para Keitilanger",
+          "timePreferences": [
+            {
+              "shifts": [
+                "Tarde",
+                "Noite"
+              ]
+            },
+            {
+              "shifts": [
+                "Manha"
+              ],
+              "exceptOnDays": [
+                "Segunda-Feira"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TeacherIntervalMaxDaysPerWeek",
+          "active": true,
+          "teacher": "Juliano da Rocha Queiroz",
+          "tag": "Noturno",
+          "maxDays": 0,
+          "comment": "O cálculo de 'maxDays' será feito no código"
+        },
+        {
+          "type": "TeacherPreferredTimeSlots",
+          "teacher": "Daniele de Almeida Paula",
+          "allowedDays": [
+            "Segunda-Feira",
+            "Terça-Feira",
+            "Quarta-Feira",
+            "Sexta-Feira"
+          ],
+          "ignoredActivities": [
+            "100000002"
+          ],
+          "active": false
+        },
+        {
+          "type": "TeacherActivityTagMinHoursDaily",
+          "teacher": "Juliano da Rocha Queiroz",
+          "tag": "Noturno",
+          "minHours": 4,
+          "allowEmptyDays": true,
+          "active": true
+        }
+      ],
+      "courseRules": [
+        {
+          "groupName": "TGC",
+          "rules": [
+            {
+              "type": "LockActivityInTimeSlot",
+              "subject": "Marketing e Comportamento do Consumidor",
+              "activityIndex": 0,
+              "slotNumber": 11,
+              "active": false
+            },
+            {
+              "type": "LockActivityInTimeSlot",
+              "subject": "Informática e Automação Comercial",
+              "activityIndex": 0,
+              "slotNumber": 13,
+              "active": false
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2023B",
+          "rules": [
+            {
+              "type": "MinDaysBetweenActivities",
+              "active": true,
+              "studentGroup": "IIW2023B",
+              "subject": "Linguagens de apresentação e estruturação de conteúdos - 1074",
+              "minDays": 1
+            }
+          ]
+        }
+      ],
+      "classRules": [],
+      "labRules": []
+    },
+    {
+      "period": "2025.1",
+      "teacherRules": [
+        {
+          "type": "PreferActivitiesInSlots",
+          "active": true,
+          "comment": "Máscara de horário para Jhones Donizetti Mendes",
+          "activityFilter": {
+            "teacher": "Jhones Donizetti Mendes"
+          },
+          "preferredSlots": [
+            2,
+            3,
+            4,
+            14,
+            15,
+            16,
+            17,
+            18,
+            23,
+            24,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        {
+          "type": "MinGapsBetweenActivitiesForTeachers",
+          "teacherA": "Antonio Cesar Godoy",
+          "teacherB": "Marcos Rogério Oliveira",
+          "studentGroup": "TAL2025",
+          "minGaps": 4,
+          "active": true,
+          "comment": "ALIMENTOS - Afastar aulas Godoy e Marcos"
+        }
+      ],
+      "courseRules": [
+        {
+          "groupName": "COM2025",
+          "rules": [
+            {
+              "type": "SubjectMustBeInAfternoon",
+              "studentGroup": "COM2025",
+              "subjects": [
+                "Fundamentos da Administração",
+                "Fundamentos da Contabilidade"
+              ],
+              "active": false
+            }
+          ]
+        }
+      ],
+      "classRules": [],
+      "labRules": []
+    },
+    {
+      "period": "2025.2",
+      "teacherRules": [
+        {
+          "type": "TeacherMaxDaysPerWeek",
+          "active": true,
+          "teacher": "Jair Fajardo Junior",
+          "maxDays": 5,
+          "comment": "Define o máximo de 5 dias de trabalho por semana."
+        },
+        {
+          "type": "TeacherMaxDaysPerWeek",
+          "active": true,
+          "teacher": "Beatriz de Souza Gonçalves Proença",
+          "maxDays": 5,
+          "comment": "Define o máximo de 5 dias de trabalho por semana."
+        },
+        {
+          "type": "TeacherMaxDaysPerWeek",
+          "active": true,
+          "teacher": "Álvaro José de Almeida Araújo",
+          "maxDays": 5,
+          "comment": "Define o máximo de 5 dias de trabalho por semana."
+        },
+        {
+          "type": "TeacherMinRestingHours",
+          "active": true,
+          "teacher": "Danilo Hungaro Micheletti",
+          "minHours": 0,
+          "comment": "EXCEÇÃO: Descanso reduzido para acomodar horário noturno."
+        },
+        {
+          "type": "MinGapsBetweenActivitiesForTeachers",
+          "teacherA": "Antonio Cesar Godoy",
+          "teacherB": "Marcos Rogério Oliveira",
+          "studentGroup": "TAL2025",
+          "minGaps": 4,
+          "active": true,
+          "comment": "ALIMENTOS - Afastar aulas Godoy e Marcos"
+        }
+      ],
+      "courseRules": [
+        {
+          "groupName": "ELM2025",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar aulas de Análise de circuitos para turma ELM2025 e ELE2025",
+              "activityAFilter": {
+                "student": "ELM2025",
+                "subject": "Análise de Circuitos - 341"
+              },
+              "activityBFilter": {
+                "student": "ELE2025",
+                "subject": "Análise de Circuitos (PPC 2020) - 2523"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2025",
+          "rules": [
+            {
+              "type": "ActivitiesSameStartTime",
+              "active": false,
+              "comment": "Sincroniza Análise de Circuitos para ELM e ELE",
+              "activities": [
+                {
+                  "subject": "Análise de Circuitos - 341",
+                  "student": "ELM2025"
+                },
+                {
+                  "subject": "Análise de Circuitos (PPC 2020) - 2523",
+                  "student": "ELE2025"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2025",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar Eletrônica Analógica para ELM e ELE",
+              "activityAFilter": {
+                "student": "ELM2025",
+                "subject": "Eletrônica Analógica - 339"
+              },
+              "activityBFilter": {
+                "student": "ELE2025",
+                "subject": "Eletrônica Analógica (PPC 2020) - 2073"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2025",
+          "rules": [
+            {
+              "type": "ActivitiesSameStartTime",
+              "active": false,
+              "comment": "Sincroniza Eletrônica Analógica para ELM e ELE",
+              "activities": [
+                {
+                  "subject": "Eletrônica Analógica - 339",
+                  "student": "ELM2025"
+                },
+                {
+                  "subject": "Eletrônica Analógica (PPC 2020) - 2073",
+                  "student": "ELE2025"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2025",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar Sistemas Digitais para ELM e ELE",
+              "activityAFilter": {
+                "student": "ELM2025",
+                "subject": "Sistemas Digitais - 342"
+              },
+              "activityBFilter": {
+                "student": "ELE2025",
+                "subject": "Sistemas Digitais - 688"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2025",
+          "rules": [
+            {
+              "type": "ActivitiesSameStartTime",
+              "active": false,
+              "comment": "Sincroniza Sistemas Digitais para ELM e ELE",
+              "activities": [
+                {
+                  "subject": "Sistemas Digitais - 342",
+                  "student": "ELM2025"
+                },
+                {
+                  "subject": "Sistemas Digitais - 688",
+                  "student": "ELE2025"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2025B",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar aulas de Lógica de programação e Fundamentos de Informática para turma IIW2025B",
+              "activityAFilter": {
+                "student": "IIW2025B",
+                "subject": "Lógica de programação - 1075"
+              },
+              "activityBFilter": {
+                "student": "IIW2025B",
+                "subject": "Fundamentos de informática - 1076"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "TGC",
+          "rules": [
+            {
+              "type": "PreferSingleActivityInSlots",
+              "active": false,
+              "comment": "Fixar a primeira aula de Marketing e Comp. do Consumidor",
+              "activityFilter": {
+                "subject": "Marketing e Comportamento do Consumidor"
+              },
+              "activityIndex": 0,
+              "preferredSlots": [
+                11
+              ]
+            },
+            {
+              "type": "PreferSingleActivityInSlots",
+              "active": false,
+              "comment": "Fixar a primeira aula de Informática e Automação Comercial",
+              "activityFilter": {
+                "subject": "Informática e Automação Comercial"
+              },
+              "preferredSlots": [
+                13
+              ]
+            },
+            {
+              "type": "PreferSingleActivityInSlots",
+              "active": false,
+              "comment": "Fixar a segunda aula de Marketing e Comp. do Consumidor",
+              "activityFilter": {
+                "subject": "Marketing e Comportamento do Consumidor"
+              },
+              "activityIndex": 1,
+              "preferredSlots": [
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "BIO_ESPECIAL_2",
+          "rules": [
+            {
+              "type": "SameStartingDay",
+              "active": true,
+              "comment": "BIOLOGIA - TCC I e II devem ser no mesmo dia para a turma BIO_ESPECIAL_2",
+              "activityFilter": {
+                "student": "BIO_ESPECIAL_2",
+                "subject": [
+                  "Trabalho de conclusão de curso II ",
+                  "Trabalho de conclusão de curso I "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "BIO_ESPECIAL_2",
+          "rules": [
+            {
+              "type": "SameStartingDay",
+              "active": true,
+              "comment": "BIOLOGIA - TCC I e II devem ser no mesmo dia para a turma BIO_ESPECIAL_2",
+              "activityFilter": {
+                "student": "BIO_ESPECIAL_2",
+                "subject": [
+                  "Estágio curricular supervisionado em biologia II ",
+                  "Estágio curricular supervisionado em ciências I"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2022B",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar aulas de Arte e Português para a turma IIW2022B",
+              "activityAFilter": {
+                "student": "IIW2022B",
+                "subject": "Arte I - 1235"
+              },
+              "activityBFilter": {
+                "student": "IIW2022B",
+                "subject": "Língua Portuguesa e Literatura II - 1226",
+                "teacher": "Taiana Pensin"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2025B",
+          "rules": [
+            {
+              "type": "MakeActivitiesConsecutiveInPairs",
+              "active": true,
+              "comment": "Tornar aulas de Fundamentos de Informática geminadas para IIW2025B",
+              "activityFilter": {
+                "student": "IIW2025B",
+                "subject": "Fundamentos de informática "
+              }
+            },
+            {
+              "type": "MakeActivitiesConsecutiveInPairs",
+              "active": true,
+              "comment": "Tornar aulas de Lógica de Programação geminadas para IIW2025B",
+              "activityFilter": {
+                "student": "IIW2025B",
+                "subject": "Lógica de programação "
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "TAL2025",
+          "rules": [
+            {
+              "type": "MinGapsBetweenActivitySets",
+              "active": true,
+              "comment": "ALIMENTOS - Afastar aulas Godoy e Marcos",
+              "setA": {
+                "student": "TAL2025",
+                "teacher": "Antonio Cesar Godoy"
+              },
+              "setB": {
+                "student": "TAL2025",
+                "teacher": "Marcos Rogério Oliveira"
+              },
+              "minGaps": 4
+            }
+          ]
+        }
+      ],
+      "classRules": [
+        {
+          "groupName": "AGR2022",
+          "rules": [
+            {
+              "type": "ForbidActivitiesInSlots",
+              "active": true,
+              "comment": "Proibir aulas para AGR2022 nos dois últimos horários de Sexta",
+              "activityFilter": {
+                "student": "AGR2022"
+              },
+              "forbiddenSlots": [
+                64,
+                65
+              ],
+              "maxOccupied": 0
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2024B",
+          "rules": [
+            {
+              "type": "StudentsSetMaxHoursDaily",
+              "active": false,
+              "studentGroup": "IIW2024B",
+              "maxHours": 7,
+              "allowEmptyDays": true,
+              "comment": "A turma IIW2024B não pode ter mais de 7 horas de aula por dia."
+            }
+          ]
+        },
+        {
+          "groupName": "COM2025",
+          "rules": [
+            {
+              "type": "StudentsSetMaxGapsPerWeek",
+              "active": true,
+              "studentGroup": "COM2025",
+              "maxGaps": 4,
+              "comment": "Limitar o total de horários vagos para a turma COM2025 a no máximo 4 por semana."
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2025",
+          "rules": [
+            {
+              "type": "StudentsSetIntervalMaxDaysPerWeek",
+              "active": true,
+              "studentGroup": "AGO2025",
+              "intervalStartHour": "13:10 - 14:00",
+              "intervalEndHour": "16:45 - 17:35",
+              "maxDays": 3,
+              "comment": "A turma AGO2025 não pode ter aulas no período da tarde em mais de 3 dias na semana."
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2025B",
+          "rules": [
+            {
+              "type": "LimitEarlyStartsAtSecondHour",
+              "active": true,
+              "studentGroup": "IIW2025B",
+              "maxBeginnings": 2,
+              "comment": "A turma IIW2025B pode começar o dia no segundo horário no máximo 2 vezes por semana."
+            }
+          ]
+        }
+      ],
+      "labRules": []
+    },
+    {
+      "period": "2026.1",
+      "teacherWorkdayDefaults": {
+        "active": true,
+        "minHoursDaily": 2,
+        "maxHoursDaily": 9,
+        "maxHoursFirstShift": 5,
+        "maxGapsPerDay": 3,
+        "maxSpanInHours": 10,
+        "comment": "Regras de jornada de trabalho, incluindo limite de alcance diário.",
+        "ignoreTeachers": [
+          "Novo Docente Fisica BioPark",
+          "Danilo Hungaro Micheletti",
+          "Daiane Cristina da Silva",
+          "Luiz Inácio Chaves",
+          "Fábio Fernandes da Silva",
+          "Darlan Roque Dapieve"
+        ],
+        "exceptions": [
+          {
+            "teacher": "Kleber Augusto Michalichem",
+            "minHoursDaily": 1,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Indefinido 1",
+            "minHoursDaily": 1,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Beatriz de Souza Gonçalves Proença",
+            "minHoursDaily": 1,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Sérgio Takahashi",
+            "minHoursDaily": 1,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacherA": "Danilo Hungaro Micheletti1",
+            "minHoursDaily": 2,
+            "maxHoursDaily": 9,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 4,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacherA": "Darlan Roque Dapieve1",
+            "minHoursDaily": 2,
+            "maxHoursDaily": 9,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Everaldo Lorensetti",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 2,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 1
+          },
+          {
+            "teacherA": "Sabrina Kerkhoff1",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 6,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacherA": "Cosme Oliveira da Silva1",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 6,
+            "maxGapsPerDay": 8,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "José Jurandir Pereira Junior",
+            "minHoursDaily": 2,
+            "maxHoursDaily": 9,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 4,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Jonatan Ismael Eisermann",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Olavo Henrique Vieira Veiga",
+            "minHoursDaily": 3,
+            "maxHoursDaily": 9,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Josiane Paula Maltauro",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Jael dos Santos",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Suzane Conceição Pantolfi Tostes",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Carlos Henrique Favero",
+            "minHoursDaily": 1
+          }
+        ]
+      },
+      "teacherMinRestingHoursDefault": {
+        "active": false,
+        "defaultValue": 10.5,
+        "comment": "Regra padrão: mínimo de 10.5 horas de descanso entre jornadas."
+      },
+      "subjectRules": [
+        {
+          "type": "PrioritizeSubjectsAtEndOfDay",
+          "active": false,
+          "comment": "Prioriza disciplinas práticas (Artes, Cultura e Cinema Nacional) para o FINAL DO DIA de cada turma.",
+          "subjects": [
+            "Artes I",
+            "Artes II",
+            "Cultura e Cinema Nacional I",
+            "Cultura e Cinema Nacional II",
+            "Cultura e Cinema Nacional III"
+          ],
+          "studentGroups": [
+            "AGO2024",
+            "AGO2025",
+            "AGO2026A",
+            "AGO2026B",
+            "AGON2026A",
+            "AGON2026B"
+          ],
+          "shift": "Tarde",
+          "highPriorityWeight": 60,
+          "mediumPriorityWeight": 40
+        }
+      ],
+      "teacherRules": [
+        {
+          "type": "LimitTeacherIntradayGap",
+          "active": false,
+          "comment": "Garante que o intervalo entre turnos não exceda 3 horas (Art. 7º-C).",
+          "maxGaps": 4,
+          "weight": 100
+        },
+        {
+          "type": "LimitToTwoShiftsPerDay",
+          "active": false,
+          "comment": "Impede que professores tenham aulas em três turnos no mesmo dia.",
+          "teacherFilter": {},
+          "maxSpanInHours": 10,
+          "weight": 100
+        },
+        {
+          "type": "MinGapsBetweenCampuses",
+          "active": true,
+          "comment": "Garante tempo de deslocamento entre Assis e Biopark (Toledo)",
+          "tagA": "IFPR campus Assis Chateaubriand",
+          "tagB": "Biopark",
+          "minGaps": 7
+        },
+        {
+          "type": "TeacherMinRestingHours",
+          "active": true,
+          "teacher": "Danilo Hungaro Micheletti",
+          "minHours": 0,
+          "comment": "EXCEÇÃO: Descanso reduzido para acomodar horário noturno."
+        },
+        {
+          "type": "MinGapsBetweenActivitiesForTeachers",
+          "teacherA": "Antonio Cesar Godoy",
+          "teacherB": "Marcos Rogério Oliveira",
+          "studentGroup": "TAL2025",
+          "minGaps": 4,
+          "active": true,
+          "comment": "ALIMENTOS - Afastar aulas Godoy e Marcos"
+        }
+      ],
+      "teacherMaxDaysPerWeek": {
+        "active": true,
+        "defaultValue": 3,
+        "exceptions": [
+          {
+            "teacher": "José Jurandir Pereira Junior",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã, tarde e noite, com carga horário elevada de aula"
+          },
+          {
+            "teacher": "Fábio Fernandes da Silva",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Luiz Inácio Chaves",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Darlan Roque Dapieve",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Sérgio Takahashi",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Mario Eduardo de Barros Gomes e Nunes da Silva",
+            "maxDays": 4,
+            "comments": "Configuração padrão"
+          },
+          {
+            "teacher": "Elizangela Mendes Pereira",
+            "maxDays": 3,
+            "comments": "Configuração padrão"
+          },
+          {
+            "teacher": "Carlos Henrique Favero",
+            "maxDays": 4,
+            "comments": "Contrato PSS"
+          },
+          {
+            "teacher": "Daiane Cristina da Silva",
+            "maxDays": 5,
+            "comments": "Contrato PSS"
+          },
+          {
+            "teacher": "Samir El Halabi",
+            "maxDays": 4, 
+            "comments": "Contrato PSS. Foi flexibilizado para 4 dias devido a carga horária elevada de aulas gerado pela turma EIN2025R."
+          },
+          {
+            "teacher": "PSS de Agronomia",
+            "maxDays": 3,
+            "comments": "Configuração padrão e contrato PSS"
+          },
+          {
+            "teacher": "Diego Armando Amaro da Silva",
+            "maxDays": 4,
+            "comments": "Contrato PSS"
+          },
+          {
+            "teacher": "Álvaro José de Almeida Araújo",
+            "maxDays": 5,
+            "comments": "Contrato PSS"
+          },
+          {
+            "teacher": "Everaldo Lorensetti",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Leocadia Candido da Silva",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Josiane Paula Maltauro",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Paula Fabiane de Souza",
+            "maxDays": 1
+          },
+          {
+            "teacher": "Suzane Conceição Pantolfi Tostes",
+            "maxDays": 3,
+            "comments": "Tive que ajustar depois que entraram as disciplinas de Cinema"
+          },
+          {
+            "teacher": "Olavo Henrique Vieira Veiga",
+            "maxDays": 4
+          },
+          {
+            "teacher": "Jhones Donizetti Mendes",
+            "maxDays": 4
+          },
+          {
+            "teacher": "Tiago Amaral Silva",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Antonio Cesar Godoy",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Humberto Fioravante Ferro",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Juliano da Rocha Queiroz",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Lechan Colares Santos",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Michelli Cristina Galli",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Rafael Luis Bartz",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Rafael Gil Ferques",
+            "maxDays": 4
+          },
+          {
+            "teacher": "Sergio Ricardo Ferrazoli",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Tiago Amaral Silva",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Vagner Simões Santos",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Renato Lada Guerreiro",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Elenice Josefa Kolancko Setti",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Everaldo Lorensetti",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Mauro César de Souza Siena",
+            "maxDays": 4
+          }
+        ]
+      },
+      "Teste": [],
+      "courseRules": [
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_NOTURNO",
+          "rules": [
+            {
+              "type": "AlignDoubleClassesInNightShift",
+              "active": false,
+              "comment": "Alinha blocos de 2 aulas no início ou no final do turno da noite. - Não está dando certo",
+              "activityTag": "Noturno", 
+              "allowedStartTimes": [
+                "19:00 - 19:50",
+                "21:00 - 21:50"
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2025_PEDAGOGICO",
+          "rules": [
+            {
+              "type": "SetPreferredSlotsForSubject",
+              "active": true,
+              "comment": "Prioriza 'Cultura e Cinema Nacional II' nos últimos horários da tarde.",
+              "activityFilter": {
+                "student": "AGO2025",
+                "subject": "Cultura e Cinema Nacional II - 1192"
+              },
+              "slots": {
+                "preferred": {
+                  "weight": 95,
+                  "days": [
+                    "Segunda-Feira",
+                    "Terça-Feira",
+                    "Quarta-Feira",
+                    "Quinta-Feira",
+                    "Sexta-Feira"
+                  ],
+                  "hours": [
+                    "15:05 - 15:55",
+                    "15:55 - 16:45"
+                  ]
+                },
+                "not_indicated": {
+                  "weight": -90,
+                  "days": [
+                    "Segunda-Feira",
+                    "Terça-Feira",
+                    "Quarta-Feira",
+                    "Quinta-Feira",
+                    "Sexta-Feira"
+                  ],
+                  "hours": [
+                    "07:30 - 08:20",
+                    "08:20 - 09:10",
+                    "09:25 - 10:15",
+                    "10:15 - 11:05",
+                    "11:05 - 11:55"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2025",
+          "rules": [
+            {
+              "type": "ActivitiesSameStartTime",
+              "active": true,
+              "comment": "Sincroniza Eletrônica de Potência para ELM e ELE",
+              "activities": [
+                {
+                  "subject": "Eletrônica de Potência - 114",
+                  "student": "ELM2025"
+                },
+                {
+                  "subject": "Eletrônica de Potência - 793",
+                  "student": "ELE2025"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "EDUCACAO_FISICA_BIOPARK",
+          "rules": [
+            {
+              "type": "ForceActivitiesToSpecificSlots",
+              "active": false,
+              "comment": "Fixa as aulas de Educação Física do Biopark na Terça-feira à tarde (Disponibilidade da Quadra).",
+              "weight": 100,
+              "activityFilter": {
+                "subject": [
+                  "Educação Física II - 2540",
+                  "Educação Física I - 2539"
+                ]
+              },
+              "allowedSlots": [
+                {
+                  "day": "Terça-Feira",
+                  "shift": "Tarde"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "FISICA_TOLEDO",
+          "rules": [
+            {
+              "type": "ForceSubjectsOnSameDay",
+              "active": false,
+              "comment": "Agrupa todas as aulas de Física de Toledo em um único dia.",
+              "activityFilter": {
+                "subject": [
+                  "Física I",
+                  "Física II",
+                  "Física III"
+                ],
+                "student": [
+                  "IIW2024B",
+                  "IIW2025B",
+                  "IIW2026B"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2026B",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": true,
+              "comment": "Geminadas para IIW2026B - Fundamentos e Lógica",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Fundamentos de informática - 2558",
+                    "student": "IIW2026B - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Lógica de programação - 2562",
+                    "student": "IIW2026B - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Lógica de programação - 2562",
+                    "student": "IIW2026B - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Fundamentos de informática - 2558",
+                    "student": "IIW2026B - Grupo B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026A",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": true,
+              "comment": "Geminadas para AGO2026A - Desenho Técnico e Informática",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGO2026A - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGO2026A - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGO2026A - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGO2026A - Grupo B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "AGO",
+          "rules": [
+            {
+              "type": "ConsecutiveSplitClasses",
+              "studentGroup": "AGO2026B",
+              "subjects": [
+                "Desenho Técnico e Topografia - 469",
+                "Informática instrumental e aplicada - 468"
+              ],
+              "active": true
+            }
+          ]
+        },
+        {
+          "groupName": "AGO",
+          "rules": [
+            {
+              "type": "ConsecutiveSplitClasses",
+              "studentGroup": "AGO2026A",
+              "subjects": [
+                "Desenho Técnico e Topografia - 469",
+                "Informática instrumental e aplicada - 468"
+              ],
+              "active": true
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026B",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": true,
+              "comment": "Geminadas para AGO2026B - Desenho Técnico e Informática",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGO2026B - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGO2026B - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGO2026B - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGO2026B - Grupo B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "MEC2026",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": true,
+              "comment": "Geminadas para MEC2026 - Microcontrolador e Desenho Técnico",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Programação e Microcontroladores - 2587",
+                    "student": "MEC2026 - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Metrologia - 2585",
+                    "student": "MEC2026 - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Programação e Microcontroladores - 2587",
+                    "student": "MEC2026 - Grupo B"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Metrologia - 2585",
+                    "student": "MEC2026 - Grupo A"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "MEC2026",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": true,
+              "comment": "Geminadas para MEC2026 - Eletricidade e medidas elétricas",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2026 - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2026 - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2026 - Grupo B"
+                  },
+                  "filterB": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2026 - Grupo A"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2026",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar aulas de Análise de circuitos para turma ELM2025 e ELE2025",
+              "activityAFilter": {
+                "student": "ELM2025",
+                "subject": "Análise de Circuitos - 341"
+              },
+              "activityBFilter": {
+                "student": "ELE2026",
+                "subject": "Análise de Circuitos (PPC 2020) - 2523"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2026",
+          "rules": [
+            {
+              "type": "ActivitiesSameStartTime",
+              "active": false,
+              "comment": "Sincroniza Análise de Circuitos para ELM e ELE",
+              "activities": [
+                {
+                  "subject": "Análise de Circuitos - 341",
+                  "student": "ELM2026"
+                },
+                {
+                  "subject": "Análise de Circuitos (PPC 2020) - 2523",
+                  "student": "ELE2026"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2026",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar Eletrônica Analógica para ELM e ELE",
+              "activityAFilter": {
+                "student": "ELM2026",
+                "subject": "Eletrônica Analógica - 339"
+              },
+              "activityBFilter": {
+                "student": "ELE2026",
+                "subject": "Eletrônica Analógica (PPC 2020) - 2073"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2026",
+          "rules": [
+            {
+              "type": "ActivitiesSameStartTime",
+              "active": false,
+              "comment": "Sincroniza Eletrônica Analógica para ELM e ELE",
+              "activities": [
+                {
+                  "subject": "Eletrônica Analógica - 339",
+                  "student": "ELM2026"
+                },
+                {
+                  "subject": "Eletrônica Analógica (PPC 2020) - 2073",
+                  "student": "ELE2026"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2026",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar Sistemas Digitais para ELM e ELE",
+              "activityAFilter": {
+                "student": "ELM2026",
+                "subject": "Sistemas Digitais - 342"
+              },
+              "activityBFilter": {
+                "student": "ELE2026",
+                "subject": "Sistemas Digitais - 688"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2026",
+          "rules": [
+            {
+              "type": "ActivitiesSameStartTime",
+              "active": false,
+              "comment": "Sincroniza Sistemas Digitais para ELM e ELE",
+              "activities": [
+                {
+                  "subject": "Sistemas Digitais - 342",
+                  "student": "ELM2026"
+                },
+                {
+                  "subject": "Sistemas Digitais - 688",
+                  "student": "ELE2026"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2026B",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar aulas de Lógica de programação e Fundamentos de Informática para turma IIW2025B",
+              "activityAFilter": {
+                "student": "IIW2026B",
+                "subject": "Lógica de programação - 1075"
+              },
+              "activityBFilter": {
+                "student": "IIW2026B",
+                "subject": "Fundamentos de informática - 1076"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "TGC",
+          "rules": [
+            {
+              "type": "PreferSingleActivityInSlots",
+              "active": false,
+              "comment": "Fixar a primeira aula de Marketing e Comp. do Consumidor",
+              "activityFilter": {
+                "subject": "Marketing e Comportamento do Consumidor"
+              },
+              "activityIndex": 0,
+              "preferredSlots": [
+                11
+              ]
+            },
+            {
+              "type": "PreferSingleActivityInSlots",
+              "active": false,
+              "comment": "Fixar a primeira aula de Informática e Automação Comercial",
+              "activityFilter": {
+                "subject": "Informática e Automação Comercial"
+              },
+              "preferredSlots": [
+                13
+              ]
+            },
+            {
+              "type": "PreferSingleActivityInSlots",
+              "active": false,
+              "comment": "Fixar a segunda aula de Marketing e Comp. do Consumidor",
+              "activityFilter": {
+                "subject": "Marketing e Comportamento do Consumidor"
+              },
+              "activityIndex": 1,
+              "preferredSlots": [
+                39
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "BIO_ESPECIAL_2",
+          "rules": [
+            {
+              "type": "SameStartingDay",
+              "active": true,
+              "comment": "BIOLOGIA - TCC I e II devem ser no mesmo dia para a turma BIO_ESPECIAL_2",
+              "activityFilter": {
+                "student": "BIO_ESPECIAL_2",
+                "subject": [
+                  "Trabalho de conclusão de curso II ",
+                  "Trabalho de conclusão de curso I "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "BIO_ESPECIAL_2",
+          "rules": [
+            {
+              "type": "SameStartingDay",
+              "active": true,
+              "comment": "BIOLOGIA - TCC I e II devem ser no mesmo dia para a turma BIO_ESPECIAL_2",
+              "activityFilter": {
+                "student": "BIO_ESPECIAL_2",
+                "subject": [
+                  "Estágio curricular supervisionado em biologia II ",
+                  "Estágio curricular supervisionado em ciências I"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2023B",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar aulas de Arte e Português para a turma IIW2022B",
+              "activityAFilter": {
+                "student": "IIW2023B",
+                "subject": "Arte I - 1235"
+              },
+              "activityBFilter": {
+                "student": "IIW2023B",
+                "subject": "Língua Portuguesa e Literatura II - 1226",
+                "teacher": "Taiana Pensin"
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2026B",
+          "rules": [
+            {
+              "type": "MakeActivitiesConsecutiveInPairs",
+              "active": false,
+              "comment": "Tornar aulas de Fundamentos de Informática geminadas para IIW2025B",
+              "activityFilter": {
+                "student": "IIW2026B",
+                "subject": "Fundamentos de informática "
+              }
+            },
+            {
+              "type": "MakeActivitiesConsecutiveInPairs",
+              "active": false,
+              "comment": "Tornar aulas de Lógica de Programação geminadas para IIW2025B",
+              "activityFilter": {
+                "student": "IIW2026B",
+                "subject": "Lógica de programação "
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "TAL2025",
+          "rules": [
+            {
+              "type": "MinGapsBetweenActivitySets",
+              "active": true,
+              "comment": "ALIMENTOS - Afastar aulas Godoy e Marcos",
+              "setA": {
+                "student": "TAL2025",
+                "teacher": "Antonio Cesar Godoy"
+              },
+              "setB": {
+                "student": "TAL2025",
+                "teacher": "Marcos Rogério Oliveira"
+              },
+              "minGaps": 4
+            }
+          ]
+        }
+      ],
+      "classRules": [
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_INTEGRADO",
+          "rules": [
+            {
+              "type": "PenalizeSingleClassAtEndOfMorning",
+              "active": true,
+              "comment": "Gerencia aulas de 1h no final da manhã.",
+              "classFilter": {
+                "student": [
+                  "AGON"
+                ]
+              },
+              "targetHour": "11:05 - 11:55",
+              "weight": 70,
+              "singleHourSubjects": {
+                "weight": 80,
+                "subjects": [
+                  "Matemática I - 2605",
+                  "Filosofia I - 2600"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_INTEGRADO",
+          "rules": [
+            {
+              "type": "PenalizeSingleClassAtEndOfMorning",
+              "active": false,
+              "comment": "Gerencia aulas de 1h no final da manhã.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "targetHour": "11:05 - 11:55",
+              "weight": 70,
+              "singleHourSubjects": {
+                "weight": 80,
+                "subjects": [
+                  "Educação postural e Segurança no trabalho - 471",
+                  "Filosofia III - 1088",
+                  "Orientação de estágio supervisionado - 1097",
+                  "Projeto Integrador II - 2430",
+                  "Projeto Integrador III - 2465",
+                  "Metrologia - 1550",
+                  "Artes 2 - 166",
+                  "Biologia 2 - 168",
+                  "Educação Física 2 - 170",
+                  "Filosofia 2 - 173",
+                  "Física 2 - 175",
+                  "Geografia 2 - 177",
+                  "História 2 - 178",
+                  "Lingua Estrangeira Moderna 1 - Inglês - 179",
+                  "Sociologia 2 - 189",
+                  "Segurança do Trabalho - 197",
+                  "Educação Física 3 - 203",
+                  "Filosofia 3 - 204",
+                  "Geografia 3 - 206",
+                  "História 3 - 207",
+                  "Lingua Estrangeira Moderna 2 - Inglês - 208",
+                  "Química 3 - 211",
+                  "Sociologia 3 - 212",
+                  "Manutenção Industrial e Gestão da Produção - 1592",
+                  "Projeto Integrador - 1593",
+                  "Artes 3 - 221",
+                  "Filosofia 4 - 223",
+                  "Lingua Estrangeira Moderna 3 - Inglês - 230",
+                  "Sociologia 4 - 238",
+                  "História I - 1224",
+                  "Filosofia II - 1232",
+                  "Língua Estrangeira Moderna - Espanhol - 1254",
+                  "Artes I - 2575",
+                  "Introdução à Mecatrônica e Metodologia Científica - 2584",
+                  "História I - 2573",
+                  "Filosofia II - 2542"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_GERAIS",
+          "rules": [
+            {
+              "type": "AvoidLonelyMorningEnd",
+              "active": false,
+              "comment": "Desencoraja fortemente aulas únicas no último horário da manhã.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "AGON",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "morningEndSlots": {
+                "Segunda-Feira": [
+                  4,
+                  5
+                ],
+                "Terça-Feira": [
+                  18,
+                  19
+                ],
+                "Quarta-Feira": [
+                  32,
+                  33
+                ],
+                "Quinta-Feira": [
+                  46,
+                  47
+                ],
+                "Sexta-Feira": [
+                  60,
+                  61
+                ]
+              },
+              "weight": 99
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_GERAIS",
+          "rules": [
+            {
+              "type": "LimitToTwoShiftsPerDay",
+              "active": false,
+              "comment": "Impede que turmas tenham aulas em três turnos no mesmo dia.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "maxSpanInHours": 10,
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_GERAIS",
+          "rules": [
+            {
+              "type": "ForceCompactSchedule",
+              "active": false,
+              "comment": "Força o horário a ser compacto, proibindo janelas e aulas solitárias.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "maxGapsPerDay": 0,
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "groupName": "AGR2023",
+          "rules": [
+            {
+              "type": "ForbidActivitiesInSlots",
+              "active": true,
+              "comment": "Proibir aulas para AGR2023 nos dois últimos horários de Sexta",
+              "activityFilter": {
+                "student": "AGR2023"
+              },
+              "forbiddenSlots": [
+                64,
+                65
+              ],
+              "maxOccupied": 0
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2025B",
+          "rules": [
+            {
+              "type": "StudentsSetMaxHoursDaily",
+              "active": false,
+              "studentGroup": "IIW2025B",
+              "maxHours": 7,
+              "allowEmptyDays": true,
+              "comment": "A turma IIW2024B não pode ter mais de 7 horas de aula por dia."
+            }
+          ]
+        },
+        {
+          "groupName": "COM2026",
+          "rules": [
+            {
+              "type": "StudentsSetMaxGapsPerWeek",
+              "active": true,
+              "studentGroup": "COM2026",
+              "maxGaps": 4,
+              "comment": "Limitar o total de horários vagos para a turma COM2025 a no máximo 4 por semana."
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026A",
+          "rules": [
+            {
+              "type": "StudentsSetIntervalMaxDaysPerWeek",
+              "active": false,
+              "studentGroup": "AGO2026A",
+              "intervalStartHour": "13:10 - 14:00",
+              "intervalEndHour": "16:45 - 17:35",
+              "maxDays": 3,
+              "comment": "A turma AGO2026A não pode ter aulas no período da tarde em mais de 3 dias na semana."
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026B",
+          "rules": [
+            {
+              "type": "StudentsSetIntervalMaxDaysPerWeek",
+              "active": false,
+              "studentGroup": "AGO2026B",
+              "intervalStartHour": "13:10 - 14:00",
+              "intervalEndHour": "16:45 - 17:35",
+              "maxDays": 3,
+              "comment": "A turma AGO2026B não pode ter aulas no período da tarde em mais de 3 dias na semana."
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2026B",
+          "rules": [
+            {
+              "type": "LimitEarlyStartsAtSecondHour",
+              "active": true,
+              "studentGroup": "IIW2026B",
+              "maxBeginnings": 2,
+              "comment": "A turma IIW2026B pode começar o dia no segundo horário no máximo 2 vezes por semana."
+            }
+          ]
+        }
+      ],
+      "labRules": []
+    },
+    {
+      "period": "2027.1",
+      "teacherWorkdayDefaults": {
+        "active": true,
+        "minHoursDaily": 2,
+        "maxHoursDaily": 9,
+        "maxHoursFirstShift": 5,
+        "maxGapsPerDay": 3,
+        "maxSpanInHours": 10,
+        "comment": "Regras de jornada de trabalho, incluindo limite de alcance diário.",
+        "ignoreTeachers": [
+          "Daiane Cristina da Silva1",
+          "Adiel Felipe Felisberto da Silva",
+          "Luiz Inácio Chaves1",
+          "Fábio Fernandes da Silva1",
+          "Darlan Roque Dapieve1",
+          "Diego Padovan Vieira"
+        ],
+        "exceptions": [
+          {
+            "teacher": "Jonatan Ismael Eisermann1",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          }, 
+          {
+            "teacher": "Novo professor efetivo (elétrica)",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Sérgio Takahashi",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Fábio Fernandes da Silva",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Antonio Cesar Godoy",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Projeto Integrador",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Samir El Halabi",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Juliano da Rocha Queiroz",
+            "minHoursDaily": 1
+          },
+          
+          {
+            "teacher": "Sérgio Takahashi",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Michelli Cristina Galli",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Leocadia Candido da Silva",
+            "minHoursDaily": 2
+          },
+          {
+            "teacher": "Mario Eduardo de Barros Gomes e Nunes da Silva",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Patricia Denicolo David Prati",
+            "minHoursDaily": 2
+          },
+          {
+            "teacher": "Everaldo Lorensetti",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 2,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 1
+          },
+          {
+            "teacher": "Vagner Simões Santos",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Kleber Augusto Michalichem",
+            "minHoursDaily": 1,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          
+          {
+            "teacherA": "Darlan Roque Dapieve",
+            "minHoursDaily": 2,
+            "maxHoursDaily": 9,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Josiane Paula Maltauro",
+            "minHoursDaily": 1,
+            "maxHoursDaily": 12,
+            "maxHoursFirstShift": 5,
+            "maxGapsPerDay": 5,
+            "maxSpanInHours": 12,
+            "comments": "Colocado(a) na exceção customizada na tentativa de limitar o máximo as flexibilizações da Jornada de Trabalho"
+          },
+          {
+            "teacher": "Prof. A definir [Letras]",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "José Provetti Júnior",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Jael dos Santos",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Suzane Conceição Pantolfi Tostes",
+            "minHoursDaily": 1
+          },
+          {
+            "teacher": "Carlos Henrique Favero",
+            "minHoursDaily": 1
+          },
+          { 
+            "teacher": "Marcos Rogério Oliveira",
+            "minHoursDaily": 1
+          }
+        ]
+      },
+      "teacherMinRestingHoursDefault": {
+        "active": false,
+        "defaultValue": 10.5,
+        "comment": "Regra padrão: mínimo de 10.5 horas de descanso entre jornadas."
+      },
+      "subjectRules": [
+        {
+          "type": "PrioritizeSubjectsAtEndOfDay",
+          "active": false,
+          "comment": "Prioriza disciplinas práticas (Artes, Cultura e Cinema Nacional) para o FINAL DO DIA de cada turma.",
+          "subjects": [
+            "Artes I",
+            "Artes II",
+            "Cultura e Cinema Nacional I",
+            "Cultura e Cinema Nacional II",
+            "Cultura e Cinema Nacional III"
+          ],
+          "studentGroups": [
+            "AGO2024",
+            "AGO2025",
+            "AGO2026A",
+            "AGO2026B",
+            "AGON2026A",
+            "AGON2026B"
+          ],
+          "shift": "Tarde",
+          "highPriorityWeight": 60,
+          "mediumPriorityWeight": 40
+        }
+      ],
+      "teacherRules": [
+        {
+          "type": "LimitTeacherIntradayGap",
+          "active": false,
+          "comment": "Garante que o intervalo entre turnos não exceda 3 horas (Art. 7º-C).",
+          "maxGaps": 4,
+          "weight": 100
+        },
+        {
+          "type": "LimitToTwoShiftsPerDay",
+          "active": false,
+          "comment": "Impede que professores tenham aulas em três turnos no mesmo dia.",
+          "teacherFilter": {},
+          "maxSpanInHours": 10,
+          "weight": 100
+        },
+        {
+          "type": "MinGapsBetweenCampuses",
+          "active": true,
+          "comment": "Garante tempo de deslocamento entre Assis e Biopark (Toledo)",
+          "tagA": "IFPR campus Assis Chateaubriand",
+          "tagB": "Biopark",
+          "minGaps": 7
+        },
+        {
+          "type": "TeacherMinRestingHours",
+          "active": false,
+          "teacher": "Danilo Hungaro Micheletti",
+          "minHours": 0,
+          "comment": "EXCEÇÃO: Descanso reduzido para acomodar horário noturno."
+        }
+      ],
+      "teacherMaxDaysPerWeek": {
+        "active": true,
+        "defaultValue": 3,
+        "exceptions": [
+          {
+            "teacher": "Carlos Henrique Favero",
+            "maxDays": 4,
+            "comments": "Devido a aula manhã, tarde e noite, com carga horário elevada de aula"
+          },
+          {
+            "teacher": "Adiel Felipe Felisberto da Silva",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã, tarde e noite, com carga horário elevada de aula"
+          },
+          {
+            "teacher": "José Jurandir Pereira Junior1",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã, tarde e noite, com carga horário elevada de aula"
+          },
+          {
+            "teacher": "José Provetti Júnior",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã, tarde e noite, com carga horário elevada de aula"
+          },
+          
+           {
+            "teacher": "Karina Dias Espartosa",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+
+          {
+            "teacher": "Jael dos Santos",
+            "maxDays": 2,
+            "comments": "Devido a aulas em Toledo, a carga horária de aula será alocada em 2 dias."
+          },
+          {
+            "teacher": "Franciele Fernandes Baliero",
+            "maxDays": 2,
+            "comments": "Devido a aulas em Toledo, a carga horária de aula será alocada em 2 dias."
+          },
+          {
+            "teacher": "Humberto Fioravante Ferro",
+            "maxDays": 2,
+            "comments": "Devido a aulas em Toledo, a carga horária de aula será alocada em 2 dias."
+          },
+          
+           {
+            "teacher": "Josiane Paula Maltauro",
+            "maxDays": 2,
+            "comments": "Devido a aulas em Toledo, a carga horária de aula será alocada em 2 dias."
+          },
+          {
+            "teacher": "Luis Henrique Manosso Von Mecheln",
+            "maxDays": 2,
+            "comments": "Devido a aulas em Toledo, a carga horária de aula será alocada em 2 dias."
+          },
+           {
+            "teacher": "Jonatan Ismael Eisermann",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+           {
+            "teacher": "Diego Padovan Vieira",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+           {
+            "teacher": "Alex Miyamoto Mussi",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Cosme Oliveira da Silva",
+            "maxDays": 4,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Samir El Halabi",
+            "maxDays": 4, 
+            "comments": "PSS. Foi flexibilizado para 4 dias devido as restrições dos docentes do Eixo."
+          },
+          {
+            "teacher": "Yohana Diel Saheli11111111111111111111",
+            "maxDays": 4,
+            "comments": "DE. Foi flexibilizado para 4 dias."
+          },
+          {
+            "teacher": "Novo professor efetivo (elétrica)",
+            "maxDays": 4,
+            "comments": "PSS. Foi flexibilizado para 4 dias devido as restrições dos docentes do Eixo."
+          },
+          {
+            "teacher": "Kátia Cristiane Kobus Novaes",
+            "maxDays": 3, 
+            "comments": "DE. Foi flexibilizado para 4 dias devido a carga horária elevada de aulas gerado pela turma EIN2025R."
+          },
+          {
+            "teacher": "Juliano da Rocha Queiroz",
+            "maxDays": 4,
+            "comments": "DE. Foi flexibilizado para 4 dias devido a carga horária elevada de aulas gerado pela turma EIN2025R."
+          },
+          {
+            "teacher": "Mauro César de Souza Siena",
+            "maxDays": 3,
+            "comments": "DE. Foi flexibilizado para 5 dias devido a carga horária elevada de aulas gerado pela turma EIN2025R."
+          },
+          {
+            "teacher": "Olavo Henrique Vieira Veiga",
+            "maxDays": 3,
+            "comments": "DE. Foi flexibilizado para 5 dias devido a carga horária elevada de aulas gerado pela turma EIN2025R."
+          },          
+          {
+            "teacher": "Fábio Fernandes da Silva",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Luiz Inácio Chaves1",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Darlan Roque Dapieve1",
+            "maxDays": 3,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Sérgio Takahashi",
+            "maxDays": 5,
+            "comments": "Devido a aula manhã e noite, com carga horário elevada de aula "
+          },
+          {
+            "teacher": "Mario Eduardo de Barros Gomes e Nunes da Silva1",
+            "maxDays": 3,
+            "comments": "Configuração padrão"
+          },
+          {
+            "teacher": "Elizangela Mendes Pereira1",
+            "maxDays": 3,
+            "comments": "Configuração padrão"
+          },
+          {
+            "teacher": "Andrey Felipe Martins1",
+            "maxDays": 3,
+            "comments": "Contrato PSS"
+          },
+          {
+            "teacher": "Elias Franco",
+            "maxDays": 3,
+            "comments": "DE"
+          },
+          {
+            "teacher": "Leiliane Cristine de Souza",
+            "maxDays": 3,
+            "comments": "DE"
+          },
+          {
+            "teacher": "Daiane Cristina da Silva1",
+            "maxDays": 5,
+            "comments": "Contrato PSS"
+          },
+          {
+            "teacher": "PSS de Agronomia",
+            "maxDays": 4,
+            "comments": "Contrato PSS"
+          },
+          {
+            "teacher": "Everaldo Lorensetti",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Simone de Miranda",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Leocadia Candido da Silva",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Paula Fabiane de Souza",
+            "maxDays": 1
+          },
+          {
+            "teacher": "Suzane Conceição Pantolfi Tostes",
+            "maxDays": 3,
+            "comments": "Tive que ajustar depois que entraram as disciplinas de Cinema"
+          },
+          {
+            "teacher": "Jhones Donizetti Mendes",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Tiago Amaral Silva",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Antonio Cesar Godoy",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Humberto Fioravante Ferro",
+            "maxDays": 3
+          },
+          
+          {
+            "teacher": "Lechan Colares Santos",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Michelli Cristina Galli",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Rafael Luis Bartz",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Rafael Gil Ferques",
+            "maxDays": 1
+          },
+          {
+            "teacher": "Sergio Ricardo Ferrazoli",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Vagner Simões Santos",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Luis Henrique Manosso Von Mecheln",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Renato Lada Guerreiro",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Elenice Josefa Kolancko Setti",
+            "maxDays": 3
+          },
+          {
+            "teacher": "Everaldo Lorensetti",
+            "maxDays": 3
+          }
+        ]
+      },
+      "Teste": [],
+      "courseRules": [
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_NOTURNO",
+          "rules": [
+            {
+              "type": "AlignDoubleClassesInNightShift",
+              "active": false,
+              "comment": "Alinha blocos de 2 aulas no início ou no final do turno da noite. - Não está dando certo",
+              "activityTag": "Noturno", 
+              "allowedStartTimes": [
+                "19:00 - 19:50",
+                "21:00 - 21:50"
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026A_PEDAGOGICO",
+          "rules": [
+            {
+              "type": "SetPreferredSlotsForSubject",
+              "active": true,
+              "comment": "Prioriza 'Cultura e Cinema Nacional II' nos últimos horários da tarde.",
+              "activityFilter": {
+                "student": "AGO2026A",
+                "subject": "Cultura e Cinema Nacional II - 1192"
+              },
+              "slots": {
+                "preferred": {
+                  "weight": 95,
+                  "days": [
+                    "Segunda-Feira",
+                    "Terça-Feira",
+                    "Quarta-Feira",
+                    "Quinta-Feira",
+                    "Sexta-Feira"
+                  ],
+                  "hours": [
+                    "15:05 - 15:55",
+                    "15:55 - 16:45"
+                  ]
+                },
+                "not_indicated": {
+                  "weight": -90,
+                  "days": [
+                    "Segunda-Feira",
+                    "Terça-Feira",
+                    "Quarta-Feira",
+                    "Quinta-Feira",
+                    "Sexta-Feira"
+                  ],
+                  "hours": [
+                    "07:30 - 08:20",
+                    "08:20 - 09:10",
+                    "09:25 - 10:15",
+                    "10:15 - 11:05",
+                    "11:05 - 11:55"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026B_PEDAGOGICO",
+          "rules": [
+            {
+              "type": "SetPreferredSlotsForSubject",
+              "active": true,
+              "comment": "Prioriza 'Cultura e Cinema Nacional II' nos últimos horários da tarde.",
+              "activityFilter": {
+                "student": "AGO2026B",
+                "subject": "Cultura e Cinema Nacional II - 1192"
+              },
+              "slots": {
+                "preferred": {
+                  "weight": 95,
+                  "days": [
+                    "Segunda-Feira",
+                    "Terça-Feira",
+                    "Quarta-Feira",
+                    "Quinta-Feira",
+                    "Sexta-Feira"
+                  ],
+                  "hours": [
+                    "15:05 - 15:55",
+                    "15:55 - 16:45"
+                  ]
+                },
+                "not_indicated": {
+                  "weight": -90,
+                  "days": [
+                    "Segunda-Feira",
+                    "Terça-Feira",
+                    "Quarta-Feira",
+                    "Quinta-Feira",
+                    "Sexta-Feira"
+                  ],
+                  "hours": [
+                    "07:30 - 08:20",
+                    "08:20 - 09:10",
+                    "09:25 - 10:15",
+                    "10:15 - 11:05",
+                    "11:05 - 11:55"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2027",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": false,
+              "comment": "Geminadas para IIW2027 - Fundamentos e Lógica",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Fundamentos de informática - 2558",
+                    "student": "IIW2027 - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Lógica de programação - 2562",
+                    "student": "IIW2027 - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Lógica de programação - 2562",
+                    "student": "IIW2027 - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Fundamentos de informática - 2558",
+                    "student": "IIW2027 - Grupo B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026A",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": false,
+              "comment": "Geminadas para AGO2026A - Desenho Técnico e Informática",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGON2027A - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGON2027A - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGON2027A - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGON2027A - Grupo B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "AGO",
+          "rules": [
+            {
+              "type": "ConsecutiveSplitClasses",
+              "studentGroup": "AGON2027B",
+              "subjects": [
+                "Desenho Técnico e Topografia - 469",
+                "Informática instrumental e aplicada - 468"
+              ],
+              "active": false
+            }
+          ]
+        },
+        {
+          "groupName": "AGO",
+          "rules": [
+            {
+              "type": "ConsecutiveSplitClasses",
+              "studentGroup": "AGON2027A",
+              "subjects": [
+                "Desenho Técnico e Topografia - 469",
+                "Informática instrumental e aplicada - 468"
+              ],
+              "active": false
+            }
+          ]
+        },
+        {
+          "groupName": "AGON2027B",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": false,
+              "comment": "Geminadas para AGON2027B - Desenho Técnico e Informática",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGON2027B - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGON2027B - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Informática instrumental e aplicada - 468",
+                    "student": "AGON2027B - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Topografia - 469",
+                    "student": "AGON2027B - Grupo B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "MEC2027",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": true,
+              "comment": "Geminadas para MEC2027 - Microcontrolador e Desenho Técnico",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Programação e Microcontroladores - 2587",
+                    "student": "MEC2027 - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Metrologia - 2585",
+                    "student": "MEC2027 - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Programação e Microcontroladores - 2587",
+                    "student": "MEC2027 - Grupo B"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico e Metrologia - 2585",
+                    "student": "MEC2027 - Grupo A"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "MEC2027",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": false,
+              "comment": "Geminadas para MEC2027 - Eletricidade e medidas elétricas",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2027 - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2027 - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2027 - Grupo B"
+                  },
+                  "filterB": {
+                    "subject": "Eletricidade e Medidas Elétricas - 2586",
+                    "student": "MEC2027 - Grupo A"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupName": "ELM2027",
+          "rules": [
+            {
+              "type": "MakeActivitiesGeminated",
+              "active": true,
+              "comment": "Geminadas para ELM2027 - Eletricidade Básica e Desenho Técnico",
+              "activityPairs": [
+                {
+                  "filterA": {
+                    "subject": "Eletricidade Básica - 134",
+                    "student": "ELM2027 - Grupo A"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico - 132",
+                    "student": "ELM2027 - Grupo B"
+                  }
+                },
+                {
+                  "filterA": {
+                    "subject": "Eletricidade Básica - 134",
+                    "student": "ELM2027 - Grupo B"
+                  },
+                  "filterB": {
+                    "subject": "Desenho Técnico - 132",
+                    "student": "ELM2027 - Grupo A"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+
+        {
+          "groupName": "ELM2027",
+          "rules": [
+            {
+              "type": "GroupTwoSpecificActivities",
+              "active": false,
+              "comment": "Agrupar aulas de Desenho Técnico e Eletricidade Básica para turma ELM2027",
+              "activityAFilter": {
+                "student": "ELM2027",
+                "subject": "Desenho Técnico - 132"
+              },
+              "activityBFilter": {
+                "student": "ELM2027",
+                "subject": "Eletricidade Básica - 134"
+              }
+            }
+          ]
+        },
+
+        {
+          "groupName": "BIO_ESPECIAL_2",
+          "rules": [
+            {
+              "type": "SameStartingDay",
+              "active": true,
+              "comment": "BIOLOGIA - TCC I e II devem ser no mesmo dia para a turma BIO_ESPECIAL_2",
+              "activityFilter": {
+                "student": "BIO_ESPECIAL_2",
+                "subject": [
+                  "Trabalho de conclusão de curso II ",
+                  "Trabalho de conclusão de curso I "
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "BIO_ESPECIAL_2",
+          "rules": [
+            {
+              "type": "SameStartingDay",
+              "active": true,
+              "comment": "BIOLOGIA - TCC I e II devem ser no mesmo dia para a turma BIO_ESPECIAL_2",
+              "activityFilter": {
+                "student": "BIO_ESPECIAL_2",
+                "subject": [
+                  "Estágio curricular supervisionado em biologia II ",
+                  "Estágio curricular supervisionado em ciências I"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2026B",
+          "rules": [
+            {
+              "type": "MakeActivitiesConsecutiveInPairs",
+              "active": false,
+              "comment": "Tornar aulas de Fundamentos de Informática geminadas para IIW2025B",
+              "activityFilter": {
+                "student": "IIW2026B",
+                "subject": "Fundamentos de informática "
+              }
+            },
+            {
+              "type": "MakeActivitiesConsecutiveInPairs",
+              "active": false,
+              "comment": "Tornar aulas de Lógica de Programação geminadas para IIW2025B",
+              "activityFilter": {
+                "student": "IIW2026B",
+                "subject": "Lógica de programação "
+              }
+            }
+          ]
+        }
+        
+      ],
+      "classRules": [
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_INTEGRADO",
+          "rules": [
+            {
+              "type": "PenalizeSingleClassAtEndOfMorning",
+              "active": true,
+              "comment": "Gerencia aulas de 1h no final da manhã.",
+              "classFilter": {
+                "student": [
+                  "AGON"
+                ]
+              },
+              "targetHour": "11:05 - 11:55",
+              "weight": 70,
+              "singleHourSubjects": {
+                "weight": 80,
+                "subjects": [
+                  "Matemática I - 2605",
+                  "Filosofia I - 2600"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_INTEGRADO",
+          "rules": [
+            {
+              "type": "PenalizeSingleClassAtEndOfMorning",
+              "active": false,
+              "comment": "Gerencia aulas de 1h no final da manhã.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "targetHour": "11:05 - 11:55",
+              "weight": 70,
+              "singleHourSubjects": {
+                "weight": 80,
+                "subjects": [
+                  "Educação postural e Segurança no trabalho - 471",
+                  "Filosofia III - 1088",
+                  "Orientação de estágio supervisionado - 1097",
+                  "Projeto Integrador II - 2430",
+                  "Projeto Integrador III - 2465",
+                  "Metrologia - 1550",
+                  "Artes 2 - 166",
+                  "Biologia 2 - 168",
+                  "Educação Física 2 - 170",
+                  "Filosofia 2 - 173",
+                  "Física 2 - 175",
+                  "Geografia 2 - 177",
+                  "História 2 - 178",
+                  "Lingua Estrangeira Moderna 1 - Inglês - 179",
+                  "Sociologia 2 - 189",
+                  "Segurança do Trabalho - 197",
+                  "Educação Física 3 - 203",
+                  "Filosofia 3 - 204",
+                  "Geografia 3 - 206",
+                  "História 3 - 207",
+                  "Lingua Estrangeira Moderna 2 - Inglês - 208",
+                  "Química 3 - 211",
+                  "Sociologia 3 - 212",
+                  "Manutenção Industrial e Gestão da Produção - 1592",
+                  "Projeto Integrador - 1593",
+                  "Artes 3 - 221",
+                  "Filosofia 4 - 223",
+                  "Lingua Estrangeira Moderna 3 - Inglês - 230",
+                  "Sociologia 4 - 238",
+                  "História I - 1224",
+                  "Filosofia II - 1232",
+                  "Língua Estrangeira Moderna - Espanhol - 1254",
+                  "Artes I - 2575",
+                  "Introdução à Mecatrônica e Metodologia Científica - 2584",
+                  "História I - 2573",
+                  "Filosofia II - 2542"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_GERAIS",
+          "rules": [
+            {
+              "type": "AvoidLonelyMorningEnd",
+              "active": false,
+              "comment": "Desencoraja fortemente aulas únicas no último horário da manhã.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "AGON",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "morningEndSlots": {
+                "Segunda-Feira": [
+                  4,
+                  5
+                ],
+                "Terça-Feira": [
+                  18,
+                  19
+                ],
+                "Quarta-Feira": [
+                  32,
+                  33
+                ],
+                "Quinta-Feira": [
+                  46,
+                  47
+                ],
+                "Sexta-Feira": [
+                  60,
+                  61
+                ]
+              },
+              "weight": 99
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_GERAIS",
+          "rules": [
+            {
+              "type": "LimitToTwoShiftsPerDay",
+              "active": false,
+              "comment": "Impede que turmas tenham aulas em três turnos no mesmo dia.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "maxSpanInHours": 10,
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "groupName": "REGRAS_PEDAGOGICAS_GERAIS",
+          "rules": [
+            {
+              "type": "ForceCompactSchedule",
+              "active": false,
+              "comment": "Força o horário a ser compacto, proibindo janelas e aulas solitárias.",
+              "classFilter": {
+                "student": [
+                  "AGO",
+                  "IIW",
+                  "EIN",
+                  "COM",
+                  "MEC"
+                ]
+              },
+              "maxGapsPerDay": 0,
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "groupName": "COM2027",
+          "rules": [
+            {
+              "type": "StudentsSetMaxGapsPerWeek",
+              "active": true,
+              "studentGroup": "COM2027",
+              "maxGaps": 4,
+              "comment": "Limitar o total de horários vagos para a turma COM2025 a no máximo 4 por semana."
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026A",
+          "rules": [
+            {
+              "type": "StudentsSetIntervalMaxDaysPerWeek",
+              "active": false,
+              "studentGroup": "AGO2026A",
+              "intervalStartHour": "13:10 - 14:00",
+              "intervalEndHour": "16:45 - 17:35",
+              "maxDays": 3,
+              "comment": "A turma AGO2026A não pode ter aulas no período da tarde em mais de 3 dias na semana."
+            }
+          ]
+        },
+        {
+          "groupName": "AGO2026B",
+          "rules": [
+            {
+              "type": "StudentsSetIntervalMaxDaysPerWeek",
+              "active": false,
+              "studentGroup": "AGO2026B",
+              "intervalStartHour": "13:10 - 14:00",
+              "intervalEndHour": "16:45 - 17:35",
+              "maxDays": 3,
+              "comment": "A turma AGO2026B não pode ter aulas no período da tarde em mais de 3 dias na semana."
+            }
+          ]
+        },
+        {
+          "groupName": "IIW2026B",
+          "rules": [
+            {
+              "type": "LimitEarlyStartsAtSecondHour",
+              "active": true,
+              "studentGroup": "IIW2026B",
+              "maxBeginnings": 2,
+              "comment": "A turma IIW2026B pode começar o dia no segundo horário no máximo 2 vezes por semana."
+            }
+          ]
+        }
+      ],
+      "labRules": []
+    }
+  ]
+}
