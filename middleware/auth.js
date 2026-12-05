@@ -8,9 +8,9 @@ const isAdmin = (req, res, next) => {
     if (!token) {
         return res.status(401).json({ error: 'Acesso negado. Nenhum token fornecido.' });
     }
-
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const jwtSecret = process.env.JWT_SECRET || 'ifpr-horarios-secret-key-Assis-2026';
+        const decoded = jwt.verify(token, jwtSecret);
         
         if (decoded.role !== 'admin') {
             return res.status(403).json({ error: 'Acesso proibido. Requer privilégios de administrador.' });

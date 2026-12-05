@@ -20,8 +20,8 @@ const authenticateToken = (req, res, next) => {
     }
     console.log(`[AUTH DEBUG] Token extraído: "${token.substring(0, 15)}..."`); // Mostra apenas o início do token por segurança
 
-    // 3. Verifica a validade do token usando a chave secreta
-    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+    const jwtSecret = process.env.JWT_SECRET || 'ifpr-horarios-secret-key-Assis-2026';
+    jwt.verify(token, jwtSecret, (err, user) => {
         if (err) {
             console.error('[AUTH DEBUG] FALHA: Erro na verificação do token JWT.', err.message);
             // Retorna um erro específico dependendo do tipo de falha

@@ -1,0 +1,8 @@
+{
+  "name": "IFPR Horários FET Backend",
+  "description": "Backend Node.js/Express para gerenciamento, validação e geração de grades de horários acadêmicos e arquivos FET do IFPR Campus Assis Chateaubriand.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
