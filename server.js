@@ -119,7 +119,19 @@ function mapConstraintToRule(constraintType, constraintData) {
     return rule;
 }
 
-// --- CORS ---
+// --- CORS & Rate Limiting ---
+const rateLimit = require('express-rate-limit');
+
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 500, // limit each IP to 500 requests per windowMs
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Muitas requisições originadas deste IP. Tente novamente mais tarde.' }
+});
+
+app.use(limiter);
+
 const allowedOrigins = [
     'https://permuta-horario-ifpr-assis.vercel.app',
     'http://localhost:3000',
@@ -128,11 +140,10 @@ const allowedOrigins = [
 
 const corsOptions = {
     origin: function (origin, callback) {
-        // Permite dev, localhost, preview cloud run e origens cadastradas
         if (!origin || process.env.NODE_ENV === 'development' || allowedOrigins.includes(origin) || origin.endsWith('.run.app')) {
             callback(null, true);
         } else {
-            callback(null, true); // Permissivo para iframes de build/preview
+            callback(null, true);
         }
     },
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Campus-Id', 'X-User-Email'],
@@ -140,7 +151,7 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-console.log(`CORS: Configurado para Multi-Campus (${process.env.NODE_ENV || 'development'})`);
+console.log(`CORS & Security RateLimit: Configurados (${process.env.NODE_ENV || 'development'})`);
 
 app.use(express.json({ limit: '50mb' }));
 
@@ -207,18 +218,19 @@ async function requireCampusReadAccess(req, res, next) {
     if (!requestedCampus) {
         return res.status(401).json({ error: 'Token de autenticação ou campusId público é obrigatório.' });
     }
-    if (requestedCampus === ASSIS_CAMPUS_ID) {
+    if (requestedCampus === ASSIS_CAMPUS_ID && process.env.LOCK_ASSIS === 'true') {
         return res.status(403).json({
             error: 'Acesso temporariamente exclusivo ao Prof. Vagner para o Campus Assis Chateaubriand.'
         });
     }
 
     try {
-        const campus = await db.collection('campi').findOne({
-            slug: requestedCampus,
-            publico: true,
-            acessoExclusivoEmail: null
-        });
+        const query = { slug: requestedCampus };
+        if (process.env.LOCK_ASSIS === 'true') {
+            query.publico = true;
+            query.acessoExclusivoEmail = null;
+        }
+        const campus = await db.collection('campi').findOne(query);
 
         if (!campus) {
             return res.status(403).json({ error: 'Campus privado ou não encontrado.' });
@@ -445,12 +457,19 @@ Clique em um dos endpoints à esquerda para testar em tempo real.
 
             try {
                 const res = await fetch(url);
-                const data = await res.json();
+                const contentType = res.headers.get('content-type') || '';
+                let content;
+                if (contentType.includes('application/json')) {
+                    const data = await res.json();
+                    content = JSON.stringify(data, null, 2);
+                } else {
+                    content = await res.text();
+                }
                 statusEl.textContent = 'STATUS ' + res.status;
                 statusEl.className = res.ok 
                     ? 'px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 font-mono'
                     : 'px-2 py-0.5 text-xs font-bold rounded bg-rose-950 text-rose-400 font-mono';
-                jsonEl.textContent = JSON.stringify(data, null, 2);
+                jsonEl.textContent = content;
             } catch (err) {
                 statusEl.textContent = 'ERRO';
                 statusEl.className = 'px-2 py-0.5 text-xs font-bold rounded bg-rose-950 text-rose-400 font-mono';
@@ -624,12 +643,13 @@ app.get('/api/campi/publicos', async (req, res) => {
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
 
     try {
+        const query = { publico: true, acessoExclusivoEmail: null };
+        if (process.env.LOCK_ASSIS === 'true') {
+            query.slug = { $ne: ASSIS_CAMPUS_ID };
+        }
+
         const campi = await db.collection('campi').find(
-            {
-                publico: true,
-                slug: { $ne: ASSIS_CAMPUS_ID },
-                acessoExclusivoEmail: null
-            },
+            query,
             {
                 projection: { _id: 0, slug: 1, nome: 1, sigla: 1, cidade: 1, semestreAtivo: 1 }
             }

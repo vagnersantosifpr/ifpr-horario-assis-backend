@@ -60,8 +60,8 @@ async function requireCampusAccess(req, res, next) {
         const requestedCampus =
             (req.headers['x-campus-id'] || req.query.campusId || '').toString().trim().toLowerCase();
 
-        // Regra exclusiva de Assis Chateaubriand
-        if (requestedCampus === ASSIS_CAMPUS_ID && email !== ASSIS_EXCLUSIVE_EMAIL) {
+        // Regra exclusiva de Assis Chateaubriand (ativa apenas se LOCK_ASSIS for explicitamente 'true')
+        if (requestedCampus === ASSIS_CAMPUS_ID && process.env.LOCK_ASSIS === 'true' && email !== ASSIS_EXCLUSIVE_EMAIL) {
             return res.status(403).json({
                 error: 'Acesso temporariamente exclusivo ao Prof. Vagner para o Campus Assis Chateaubriand.',
             });
