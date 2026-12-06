@@ -31,6 +31,7 @@ const { buildConstraintsFromConfig } = require('./src/novobuilder.js');
 const { aprimorarConteudoFet } = require('./src/fet-enhancer/index.js');
 const { LoadDataFull } = require('./src/data/LoadDataFull.js');
 const { createInMemoryDb } = require('./src/mockDb.js');
+const { API_CATALOG, renderDocsHtml } = require('./src/docsPage.js');
 
 require('dotenv').config();
 
@@ -294,205 +295,22 @@ app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'ok', message: 'Serviço ativo.', uptime: process.uptime(), timestamp: new Date() });
 });
 
+app.get('/api/docs', (req, res) => {
+    res.status(200).json({
+        title: 'IFPR Horários FET Backend API',
+        version: '1.0.0',
+        auth: {
+            type: 'Bearer (Firebase ID Token)',
+            domain: '@ifpr.edu.br',
+            headers: ['Authorization', 'X-Campus-Id']
+        },
+        totalEndpoints: API_CATALOG.length,
+        endpoints: API_CATALOG
+    });
+});
+
 app.get('/', (req, res) => {
-    res.type('html').send(`<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IFPR Horários FET Backend</title>
-    <meta name="description" content="Backend Node.js/Express para gerenciamento, validação e geração de grades de horários acadêmicos e arquivos FET do IFPR Campus Assis Chateaubriand.">
-    <meta property="og:title" content="IFPR Horários FET Backend">
-    <meta property="og:description" content="Backend API para gerenciamento e geração de grades horárias e arquivos FET do IFPR">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        code, pre { font-family: 'JetBrains Mono', monospace; }
-    </style>
-</head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
-    <div class="max-w-5xl mx-auto px-4 py-8">
-        <!-- Header -->
-        <header class="border-b border-slate-800 pb-6 mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-3">
-                    <div class="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">API Online • Porta 3000</span>
-                </div>
-                <h1 class="text-2xl md:text-3xl font-bold text-white mt-1">IFPR Horários FET Backend</h1>
-                <p class="text-slate-400 text-sm mt-1">Gerenciador de Horários Acadêmicos e Gerador FET • Campus Assis Chateaubriand</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="px-3 py-1 bg-slate-800 border border-slate-700 rounded-lg text-xs text-slate-300 font-medium">Node.js 22</span>
-                <span class="px-3 py-1 bg-emerald-950/70 border border-emerald-800/80 rounded-lg text-xs text-emerald-300 font-medium">Express 5.1</span>
-                <span class="px-3 py-1 bg-indigo-950/70 border border-indigo-800/80 rounded-lg text-xs text-indigo-300 font-medium">Multi-Campus</span>
-            </div>
-        </header>
-
-        <!-- Status Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Campus Ativo</div>
-                <div class="text-xl font-bold text-white mt-1">Assis Chateaubriand</div>
-                <div class="text-xs text-emerald-400 mt-2 font-mono flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Semestre: 2026.1
-                </div>
-            </div>
-            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Motor FET Timetable</div>
-                <div class="text-xl font-bold text-white mt-1">v7.2.6 Compatível</div>
-                <div class="text-xs text-indigo-400 mt-2 font-mono flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Regras de Tempo & Espaço
-                </div>
-            </div>
-            <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5">
-                <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Banco de Dados</div>
-                <div class="text-xl font-bold text-white mt-1">MongoDB / In-Memory</div>
-                <div class="text-xs text-amber-400 mt-2 font-mono flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> Armazenamento Ativo
-                </div>
-            </div>
-        </div>
-
-        <!-- Endpoints & Interactive Tester -->
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-            <!-- Left: Endpoints List -->
-            <div class="lg:col-span-2 space-y-4">
-                <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    Testar Endpoints
-                </h2>
-                <div class="space-y-2">
-                    <button onclick="testRoute('/api/health')" class="w-full text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-750 hover:border-indigo-500/50 border border-slate-700/70 transition flex items-center justify-between group">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60">GET</span>
-                                <span class="text-xs font-mono text-slate-200">/api/health</span>
-                            </div>
-                            <div class="text-xs text-slate-400 mt-1">Checagem de integridade e uptime</div>
-                        </div>
-                        <span class="text-xs text-indigo-400 opacity-0 group-hover:opacity-100 transition">Testar →</span>
-                    </button>
-
-                    <button onclick="testRoute('/api/campi/publicos')" class="w-full text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-750 hover:border-indigo-500/50 border border-slate-700/70 transition flex items-center justify-between group">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60">GET</span>
-                                <span class="text-xs font-mono text-slate-200">/api/campi/publicos</span>
-                            </div>
-                            <div class="text-xs text-slate-400 mt-1">Lista de campi públicos do IFPR</div>
-                        </div>
-                        <span class="text-xs text-indigo-400 opacity-0 group-hover:opacity-100 transition">Testar →</span>
-                    </button>
-
-                    <button onclick="testRoute('/api/semestres?campusId=assis-chateaubriand')" class="w-full text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-750 hover:border-indigo-500/50 border border-slate-700/70 transition flex items-center justify-between group">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60">GET</span>
-                                <span class="text-xs font-mono text-slate-200">/api/semestres</span>
-                            </div>
-                            <div class="text-xs text-slate-400 mt-1">Semestres cadastrados (2026.1)</div>
-                        </div>
-                        <span class="text-xs text-indigo-400 opacity-0 group-hover:opacity-100 transition">Testar →</span>
-                    </button>
-
-                    <button onclick="testRoute('/api/turmas?campusId=assis-chateaubriand&semestre=2026.1')" class="w-full text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-750 hover:border-indigo-500/50 border border-slate-700/70 transition flex items-center justify-between group">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60">GET</span>
-                                <span class="text-xs font-mono text-slate-200">/api/turmas</span>
-                            </div>
-                            <div class="text-xs text-slate-400 mt-1">Lista de turmas (1-INFO, ADS...)</div>
-                        </div>
-                        <span class="text-xs text-indigo-400 opacity-0 group-hover:opacity-100 transition">Testar →</span>
-                    </button>
-
-                    <button onclick="testRoute('/api/horarios/1-INFO?campusId=assis-chateaubriand&semestre=2026.1')" class="w-full text-left p-3 rounded-lg bg-slate-800/80 hover:bg-slate-750 hover:border-indigo-500/50 border border-slate-700/70 transition flex items-center justify-between group">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60">GET</span>
-                                <span class="text-xs font-mono text-slate-200">/api/horarios/1-INFO</span>
-                            </div>
-                            <div class="text-xs text-slate-400 mt-1">Grade horária da turma 1-INFO</div>
-                        </div>
-                        <span class="text-xs text-indigo-400 opacity-0 group-hover:opacity-100 transition">Testar →</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Right: Live Response Viewer -->
-            <div class="lg:col-span-3">
-                <div class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col h-[460px]">
-                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span id="responseStatus" class="px-2 py-0.5 text-xs font-bold rounded bg-slate-800 text-slate-400 font-mono">STATUS 200</span>
-                            <span id="responseUrl" class="text-xs text-slate-400 font-mono">/api/health</span>
-                        </div>
-                        <button onclick="clearResponse()" class="text-xs text-slate-500 hover:text-slate-300">Limpar</button>
-                    </div>
-                    <pre id="responseJson" class="p-4 text-xs text-emerald-300 font-mono overflow-auto flex-1">
-Clique em um dos endpoints à esquerda para testar em tempo real.
-                    </pre>
-                </div>
-            </div>
-        </div>
-
-        <!-- Documentation Footer -->
-        <footer class="mt-12 pt-6 border-t border-slate-800 text-xs text-slate-500 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div>Instituto Federal do Paraná (IFPR) • Campus Assis Chateaubriand</div>
-            <div>Compatível com Frontend Permuta Horário IFPR</div>
-        </footer>
-    </div>
-
-    <script>
-        async function testRoute(url) {
-            const statusEl = document.getElementById('responseStatus');
-            const urlEl = document.getElementById('responseUrl');
-            const jsonEl = document.getElementById('responseJson');
-
-            urlEl.textContent = url;
-            statusEl.textContent = 'CARREGANDO...';
-            statusEl.className = 'px-2 py-0.5 text-xs font-bold rounded bg-amber-950 text-amber-300 font-mono';
-            jsonEl.textContent = 'Aguardando resposta...';
-
-            try {
-                const res = await fetch(url);
-                const contentType = res.headers.get('content-type') || '';
-                let content;
-                if (contentType.includes('application/json')) {
-                    const data = await res.json();
-                    content = JSON.stringify(data, null, 2);
-                } else {
-                    content = await res.text();
-                }
-                statusEl.textContent = 'STATUS ' + res.status;
-                statusEl.className = res.ok 
-                    ? 'px-2 py-0.5 text-xs font-bold rounded bg-emerald-950 text-emerald-400 font-mono'
-                    : 'px-2 py-0.5 text-xs font-bold rounded bg-rose-950 text-rose-400 font-mono';
-                jsonEl.textContent = content;
-            } catch (err) {
-                statusEl.textContent = 'ERRO';
-                statusEl.className = 'px-2 py-0.5 text-xs font-bold rounded bg-rose-950 text-rose-400 font-mono';
-                jsonEl.textContent = 'Erro ao conectar: ' + err.message;
-            }
-        }
-
-        function clearResponse() {
-            document.getElementById('responseStatus').textContent = 'PRONTO';
-            document.getElementById('responseStatus').className = 'px-2 py-0.5 text-xs font-bold rounded bg-slate-800 text-slate-400 font-mono';
-            document.getElementById('responseUrl').textContent = '';
-            document.getElementById('responseJson').textContent = 'Selecione um endpoint para testar.';
-        }
-
-        // Test health on load
-        window.addEventListener('DOMContentLoaded', () => {
-            testRoute('/api/health');
-        });
-    </script>
-</body>
-</html>`);
+    res.type('html').send(renderDocsHtml(port));
 });
 
 // =========================================================================
