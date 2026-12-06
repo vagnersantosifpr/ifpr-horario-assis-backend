@@ -8,6 +8,7 @@ const bcrypt = require('bcryptjs');
 const {
     requireIfprAuth,
     requireCampusAccess,
+    verifyTokenPayload,
     ASSIS_CAMPUS_ID,
     ASSIS_EXCLUSIVE_EMAIL
 } = require('./middleware/campusAuth');
@@ -2269,6 +2270,455 @@ app.delete('/api/usuarios/:id', requireIfprAuth, requireCampusAccess, requireCam
         res.status(200).json({ message: 'Usuário deletado com sucesso.' });
     } catch (error) {
         res.status(500).json({ error: 'Erro ao deletar usuário.' });
+    }
+});
+
+// =========================================================================
+// MONITORAMENTO DE ACESSOS E USUÁRIOS LOGADOS (/api/acessos)
+// =========================================================================
+
+function parseDispositivo(userAgentRaw = '', dispositivoInformado = '') {
+    if (dispositivoInformado && typeof dispositivoInformado === 'string' && dispositivoInformado.trim()) {
+        return {
+            dispositivo: dispositivoInformado.trim().slice(0, 120),
+            navegador: '',
+            sistemaOperacional: ''
+        };
+    }
+
+    const ua = String(userAgentRaw || '');
+    let navegador = 'Navegador desconhecido';
+    if (/Edg\//i.test(ua)) navegador = 'Edge';
+    else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) navegador = 'Opera';
+    else if (/Firefox\//i.test(ua)) navegador = 'Firefox';
+    else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) navegador = 'Chrome';
+    else if (/Safari\//i.test(ua) && !/Chrome/i.test(ua)) navegador = 'Safari';
+    else if (/curl/i.test(ua)) navegador = 'curl';
+
+    let sistemaOperacional = 'SO desconhecido';
+    if (/Windows/i.test(ua)) sistemaOperacional = 'Windows';
+    else if (/Android/i.test(ua)) sistemaOperacional = 'Android';
+    else if (/iPhone|iPad|iPod/i.test(ua)) sistemaOperacional = 'iOS';
+    else if (/Mac OS X|Macintosh/i.test(ua)) sistemaOperacional = 'macOS';
+    else if (/Linux/i.test(ua)) sistemaOperacional = 'Linux';
+
+    return {
+        dispositivo: `${navegador} · ${sistemaOperacional}`,
+        navegador,
+        sistemaOperacional
+    };
+}
+
+function getClientIp(req) {
+    const forwarded = req.headers['x-forwarded-for'];
+    if (typeof forwarded === 'string' && forwarded.trim()) {
+        return forwarded.split(',')[0].trim();
+    }
+    return req.ip || req.socket?.remoteAddress || '';
+}
+
+function mapPerfilLabel(role) {
+    if (role === 'admin_campus' || role === 'admin') return 'Administrador';
+    if (role === 'coordenador') return 'Coordenador';
+    return 'Usuário autorizado';
+}
+
+app.post('/api/acessos', async (req, res) => {
+    if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
+
+    try {
+        const body = req.body || {};
+        const tipoRaw = String(body.tipo || body.evento || body.action || 'login').trim().toLowerCase();
+        const isBlockedFlag = Boolean(
+            body.bloqueado === true ||
+            ['bloqueado', 'blocked', 'negado', 'tentativa_bloqueada'].includes(tipoRaw)
+        );
+        const isHeartbeat = ['heartbeat', 'ping', 'ativo'].includes(tipoRaw);
+        const isLogout = ['logout', 'sair', 'desconectado'].includes(tipoRaw);
+
+        // Autenticação via Bearer Token (obrigatória para acessos autorizados; opcional para registro de tentativa bloqueada após signOut)
+        const authHeader = req.headers.authorization || '';
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
+        let tokenUser = null;
+        if (token) {
+            try {
+                const decoded = await verifyTokenPayload(token);
+                tokenUser = {
+                    uid: decoded.uid || null,
+                    email: String(decoded.email || '').trim().toLowerCase(),
+                    name: decoded.name || '',
+                    picture: decoded.picture || null,
+                    emailVerified: decoded.email_verified !== false
+                };
+            } catch (err) {
+                if (!isBlockedFlag) {
+                    return res.status(401).json({ error: 'Token inválido ou expirado.' });
+                }
+            }
+        } else if (!isBlockedFlag) {
+            return res.status(401).json({ error: 'Token de autenticação obrigatório para registrar acesso.' });
+        }
+
+        const email = (tokenUser?.email || String(body.email || '')).trim().toLowerCase();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ error: 'E-mail válido é obrigatório.' });
+        }
+
+        const nome = String(tokenUser?.name || body.nome || body.name || email.split('@')[0]).trim().slice(0, 150);
+        const fotoUrl = tokenUser?.picture || (typeof body.fotoUrl === 'string' ? body.fotoUrl.slice(0, 500) : null) || null;
+
+        // Identificação e validação do campus
+        const rawCampusId = (req.headers['x-campus-id'] || req.query.campusId || body.campusId || '').toString().trim().toLowerCase();
+        let campus = null;
+
+        if (rawCampusId) {
+            if (!/^[a-z0-9-]+$/.test(rawCampusId)) {
+                return res.status(400).json({ error: 'Identificador de campus inválido.' });
+            }
+            campus = await db.collection('campi').findOne({ slug: rawCampusId });
+        } else if (email === ASSIS_EXCLUSIVE_EMAIL) {
+            campus = await db.collection('campi').findOne({ slug: ASSIS_CAMPUS_ID });
+        } else {
+            campus = await db.collection('campi').findOne({
+                $or: [{ criadoPorEmail: email }, { 'membros.email': email }]
+            });
+        }
+
+        const campusId = campus?.slug || rawCampusId || ASSIS_CAMPUS_ID;
+        const campusNome = campus?.nome || String(body.campusNome || campusId);
+
+        // Verifica autorização real no servidor para evitar escalação de privilégio
+        const isIfprEmail = email.endsWith('@ifpr.edu.br') && (tokenUser ? tokenUser.emailVerified : true);
+        const memberInfo = campus ? getCampusMemberInfo(campus, email) : { role: null, cursosGerenciados: [] };
+        const userDoc = await db.collection('users').findOne({ campusId, email });
+
+        const serverRole = memberInfo.role || userDoc?.role || null;
+        const blockedByLock =
+            campusId === ASSIS_CAMPUS_ID &&
+            process.env.LOCK_ASSIS === 'true' &&
+            email !== ASSIS_EXCLUSIVE_EMAIL;
+
+        const efetivamenteBloqueado = isBlockedFlag || !isIfprEmail || blockedByLock;
+        const perfil = efetivamenteBloqueado
+            ? 'Bloqueado'
+            : mapPerfilLabel(serverRole);
+
+        const userAgent = String(req.headers['user-agent'] || body.userAgent || '').slice(0, 400);
+        const { dispositivo, navegador, sistemaOperacional } = parseDispositivo(userAgent, body.dispositivo);
+        const ip = getClientIp(req);
+        const agora = new Date();
+
+        const situacao = efetivamenteBloqueado
+            ? 'Bloqueado'
+            : isLogout
+                ? 'Desconectado'
+                : 'Conectado agora';
+
+        const tipoEvento = efetivamenteBloqueado
+            ? 'bloqueado'
+            : isLogout
+                ? 'logout'
+                : isHeartbeat
+                    ? 'heartbeat'
+                    : (tipoRaw === 'retomada' || tipoRaw === 'sessao')
+                        ? tipoRaw
+                        : 'login';
+
+        let motivo = null;
+        if (efetivamenteBloqueado) {
+            motivo = String(
+                body.motivo ||
+                (!isIfprEmail ? 'Domínio não institucional' : 'Conta fora da lista autorizada')
+            ).slice(0, 200);
+        }
+
+        let historicoDoc = null;
+        if (!isHeartbeat) {
+            historicoDoc = {
+                campusId,
+                campusNome,
+                email,
+                nome,
+                fotoUrl,
+                perfil,
+                role: serverRole || (efetivamenteBloqueado ? 'blocked' : 'user'),
+                tipo: tipoEvento,
+                bloqueado: efetivamenteBloqueado,
+                motivo,
+                situacao,
+                dispositivo,
+                navegador,
+                sistemaOperacional,
+                userAgent,
+                ip,
+                timestamp: agora,
+                createdAt: agora
+            };
+            await db.collection('acessos_historico').insertOne(historicoDoc);
+        }
+
+        if (!efetivamenteBloqueado) {
+            const updatePayload = {
+                $set: {
+                    campusId,
+                    campusNome,
+                    email,
+                    nome,
+                    fotoUrl,
+                    perfil,
+                    role: serverRole || 'user',
+                    ultimaSituacao: situacao,
+                    ultimoAcesso: agora,
+                    ultimoDispositivo: dispositivo,
+                    ultimoNavegador: navegador,
+                    ultimoSistemaOperacional: sistemaOperacional,
+                    ultimoUserAgent: userAgent,
+                    ultimoIp: ip,
+                    updatedAt: agora
+                },
+                $setOnInsert: {
+                    primeiroAcesso: agora,
+                    createdAt: agora
+                }
+            };
+
+            if (!isHeartbeat && !isLogout) {
+                updatePayload.$inc = { totalAcessos: 1 };
+            } else {
+                updatePayload.$setOnInsert.totalAcessos = 1;
+            }
+
+            await db.collection('acessos_usuarios').updateOne(
+                { campusId, email },
+                updatePayload,
+                { upsert: true }
+            );
+        }
+
+        const usuarioAtualizado = !efetivamenteBloqueado
+            ? await db.collection('acessos_usuarios').findOne({ campusId, email })
+            : null;
+
+        return res.status(201).json({
+            message: efetivamenteBloqueado
+                ? 'Tentativa de acesso bloqueada registrada.'
+                : 'Acesso registrado com sucesso.',
+            acesso: historicoDoc,
+            usuario: usuarioAtualizado
+        });
+    } catch (error) {
+        console.error('[POST /api/acessos] Erro:', error);
+        return res.status(500).json({ error: 'Erro ao registrar acesso.' });
+    }
+});
+
+app.get('/api/acessos', requireIfprAuth, requireCampusAccess, requireCampusAdmin, async (req, res) => {
+    if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
+
+    const campusId = req.campusId;
+    const campusNome = req.campus?.nome || campusId;
+    const busca = String(req.query.busca || req.query.q || '').trim().toLowerCase();
+    const limitParam = parseInt(String(req.query.limit || '200'), 10);
+    const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 1000) : 200;
+
+    try {
+        const [usuariosRegistrados, historicoBruto, usersDocs] = await Promise.all([
+            db.collection('acessos_usuarios').find({ campusId }).toArray(),
+            db.collection('acessos_historico').find({ campusId }).sort({ timestamp: -1 }).limit(limit).toArray(),
+            db.collection('users').find({ campusId }, { projection: { password: 0 } }).toArray()
+        ]);
+
+        // Mapa consolidado de contas autorizadas (campus.criadoPorEmail + campus.membros + users + acessos_usuarios)
+        const usuariosMap = new Map();
+
+        const ensureAuthorizedAccount = (emailRaw, role, nomeDefault = null) => {
+            const email = String(emailRaw || '').trim().toLowerCase();
+            if (!email) return;
+            if (!usuariosMap.has(email)) {
+                usuariosMap.set(email, {
+                    email,
+                    nome: nomeDefault || email,
+                    fotoUrl: null,
+                    perfil: mapPerfilLabel(role),
+                    role: role || 'user',
+                    campusId,
+                    campusNome: 'Aguardando vínculo/login',
+                    situacao: 'Aguardando 1º login',
+                    conectadoAgora: false,
+                    totalAcessos: 0,
+                    primeiroAcesso: null,
+                    ultimoAcesso: null,
+                    dispositivo: '—',
+                    userAgent: null,
+                    ip: null,
+                    autorizado: true
+                });
+            }
+        };
+
+        if (req.campus?.criadoPorEmail) {
+            ensureAuthorizedAccount(req.campus.criadoPorEmail, 'admin_campus');
+        }
+        if (campusId === ASSIS_CAMPUS_ID) {
+            ensureAuthorizedAccount(ASSIS_EXCLUSIVE_EMAIL, 'admin_campus');
+        }
+        for (const membro of (req.campus?.membros || [])) {
+            ensureAuthorizedAccount(membro.email, membro.role || 'coordenador');
+        }
+        for (const u of usersDocs) {
+            if (u.email) {
+                ensureAuthorizedAccount(u.email, u.role || 'user', u.username || u.email);
+            }
+        }
+
+        const JANELA_ONLINE_MS = 30 * 60 * 1000; // 30 minutos
+        const agoraMs = Date.now();
+
+        for (const reg of usuariosRegistrados) {
+            const email = String(reg.email || '').trim().toLowerCase();
+            if (!email) continue;
+            const existente = usuariosMap.get(email);
+            const ultimoAcessoMs = reg.ultimoAcesso ? new Date(reg.ultimoAcesso).getTime() : 0;
+            const onlineRecente = reg.ultimaSituacao !== 'Desconectado' && (agoraMs - ultimoAcessoMs) <= JANELA_ONLINE_MS;
+
+            const memberRole = req.campus ? getCampusMemberInfo(req.campus, email).role : null;
+            const resolvedRole = memberRole || reg.role || existente?.role || 'user';
+
+            usuariosMap.set(email, {
+                email,
+                nome: reg.nome || existente?.nome || email,
+                fotoUrl: reg.fotoUrl || existente?.fotoUrl || null,
+                perfil: mapPerfilLabel(resolvedRole),
+                role: resolvedRole,
+                campusId,
+                campusNome: reg.campusNome || campusNome,
+                situacao: onlineRecente ? 'Conectado agora' : (reg.ultimaSituacao === 'Desconectado' ? 'Desconectado' : 'Offline'),
+                conectadoAgora: onlineRecente,
+                totalAcessos: Number(reg.totalAcessos) || 0,
+                primeiroAcesso: reg.primeiroAcesso || null,
+                ultimoAcesso: reg.ultimoAcesso || null,
+                dispositivo: reg.ultimoDispositivo || '—',
+                userAgent: reg.ultimoUserAgent || null,
+                ip: reg.ultimoIp || null,
+                autorizado: Boolean(existente || memberRole)
+            });
+        }
+
+        let usuarios = Array.from(usuariosMap.values()).sort((a, b) => {
+            const timeA = a.ultimoAcesso ? new Date(a.ultimoAcesso).getTime() : 0;
+            const timeB = b.ultimoAcesso ? new Date(b.ultimoAcesso).getTime() : 0;
+            return timeB - timeA;
+        });
+
+        let historico = historicoBruto.map(item => ({
+            id: item._id ? String(item._id) : undefined,
+            campusId: item.campusId,
+            campusNome: item.campusNome || campusNome,
+            email: item.email,
+            nome: item.nome || item.email,
+            fotoUrl: item.fotoUrl || null,
+            perfil: item.perfil || 'Usuário autorizado',
+            role: item.role || 'user',
+            tipo: item.tipo || 'login',
+            bloqueado: Boolean(item.bloqueado),
+            motivo: item.motivo || null,
+            situacao: item.situacao || (item.bloqueado ? 'Bloqueado' : 'Conectado agora'),
+            dispositivo: item.dispositivo || '—',
+            navegador: item.navegador || '',
+            sistemaOperacional: item.sistemaOperacional || '',
+            userAgent: item.userAgent || '',
+            ip: item.ip || '',
+            timestamp: item.timestamp || item.createdAt
+        }));
+
+        if (busca) {
+            usuarios = usuarios.filter(u =>
+                (u.nome || '').toLowerCase().includes(busca) ||
+                (u.email || '').toLowerCase().includes(busca) ||
+                (u.campusNome || '').toLowerCase().includes(busca) ||
+                (u.dispositivo || '').toLowerCase().includes(busca)
+            );
+            historico = historico.filter(h =>
+                (h.nome || '').toLowerCase().includes(busca) ||
+                (h.email || '').toLowerCase().includes(busca) ||
+                (h.campusNome || '').toLowerCase().includes(busca) ||
+                (h.dispositivo || '').toLowerCase().includes(busca)
+            );
+        }
+
+        const totalAcessosAutorizados = await db.collection('acessos_historico').countDocuments({
+            campusId,
+            bloqueado: { $ne: true },
+            tipo: { $in: ['login', 'retomada', 'sessao'] }
+        });
+        const tentativasBloqueadas = await db.collection('acessos_historico').countDocuments({
+            campusId,
+            bloqueado: true
+        });
+
+        const usuariosQueLogaram = Array.from(usuariosMap.values()).filter(u => u.totalAcessos > 0).length;
+        const contasAutorizadas = Array.from(usuariosMap.values()).filter(u => u.autorizado).length;
+        const ultimoEvento = historico.find(h => !h.bloqueado) || historico[0] || null;
+
+        return res.status(200).json({
+            campusId,
+            campusNome,
+            resumo: {
+                usuariosQueLogaram,
+                contasAutorizadas,
+                totalAcessos: totalAcessosAutorizados,
+                tentativasBloqueadas,
+                ultimoAcesso: ultimoEvento
+                    ? {
+                        timestamp: ultimoEvento.timestamp,
+                        email: ultimoEvento.email,
+                        nome: ultimoEvento.nome,
+                        dispositivo: ultimoEvento.dispositivo
+                    }
+                    : null
+            },
+            usuarios,
+            historico
+        });
+    } catch (error) {
+        console.error('[GET /api/acessos] Erro:', error);
+        return res.status(500).json({ error: 'Erro ao consultar histórico de acessos.' });
+    }
+});
+
+app.delete('/api/acessos', requireIfprAuth, requireCampusAccess, requireCampusAdmin, async (req, res) => {
+    if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
+    const campusId = req.campusId;
+    const incluirUsuarios = req.query.incluirUsuarios === 'true';
+
+    try {
+        const resultHistorico = await db.collection('acessos_historico').deleteMany({ campusId });
+        let usuariosRemovidos = 0;
+        if (incluirUsuarios) {
+            const resultUsuarios = await db.collection('acessos_usuarios').deleteMany({ campusId });
+            usuariosRemovidos = resultUsuarios.deletedCount || 0;
+        }
+
+        await db.collection('logs_alteracoes').insertOne({
+            timestamp: new Date(),
+            usuario: req.authUser.email,
+            campusId,
+            semestre: 'Sistema',
+            turma: 'Acessos',
+            resumoAlteracoes: [
+                `Histórico de acessos limpo (${resultHistorico.deletedCount || 0} registros${incluirUsuarios ? `, ${usuariosRemovidos} perfis resetados` : ''}).`
+            ]
+        });
+
+        return res.status(200).json({
+            message: 'Registros de acesso removidos com sucesso.',
+            historicoRemovido: resultHistorico.deletedCount || 0,
+            usuariosRemovidos
+        });
+    } catch (error) {
+        console.error('[DELETE /api/acessos] Erro:', error);
+        return res.status(500).json({ error: 'Erro ao limpar registros de acesso.' });
     }
 });
 

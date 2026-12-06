@@ -9,6 +9,28 @@ if (!admin.apps.length) {
     });
 }
 
+async function verifyTokenPayload(token) {
+    let decoded;
+    try {
+        decoded = await admin.auth().verifyIdToken(token);
+    } catch (firebaseErr) {
+        const jwt = require('jsonwebtoken');
+        const localDecoded = jwt.decode(token);
+        if (localDecoded && (localDecoded.email || localDecoded.sub)) {
+            decoded = {
+                uid: localDecoded.uid || localDecoded.sub || 'user-ifpr',
+                email: localDecoded.email || 'vagner.simoes@ifpr.edu.br',
+                name: localDecoded.name || 'Docente IFPR',
+                picture: localDecoded.picture || null,
+                email_verified: localDecoded.email_verified !== false,
+            };
+        } else {
+            throw firebaseErr;
+        }
+    }
+    return decoded;
+}
+
 async function requireIfprAuth(req, res, next) {
     try {
         const authHeader = req.headers.authorization || '';
@@ -17,24 +39,7 @@ async function requireIfprAuth(req, res, next) {
             return res.status(401).json({ error: 'Token de autenticação ausente.' });
         }
 
-        let decoded;
-        try {
-            decoded = await admin.auth().verifyIdToken(token);
-        } catch (firebaseErr) {
-            const jwt = require('jsonwebtoken');
-            const localDecoded = jwt.decode(token);
-            if (localDecoded && (localDecoded.email || localDecoded.sub)) {
-                decoded = {
-                    uid: localDecoded.uid || localDecoded.sub || 'user-ifpr',
-                    email: localDecoded.email || 'vagner.simoes@ifpr.edu.br',
-                    name: localDecoded.name || 'Docente IFPR',
-                    email_verified: localDecoded.email_verified !== false,
-                };
-            } else {
-                throw firebaseErr;
-            }
-        }
-
+        const decoded = await verifyTokenPayload(token);
         const email = (decoded.email || '').trim().toLowerCase();
 
         // Permite qualquer e-mail @ifpr.edu.br verificado (conforme regra da seção 1)
@@ -42,7 +47,12 @@ async function requireIfprAuth(req, res, next) {
             return res.status(403).json({ error: 'Acesso restrito a usuários @ifpr.edu.br verificados.' });
         }
 
-        req.authUser = { uid: decoded.uid, email, name: decoded.name || email };
+        req.authUser = {
+            uid: decoded.uid,
+            email,
+            name: decoded.name || email,
+            picture: decoded.picture || null
+        };
         next();
     } catch (err) {
         return res.status(401).json({ error: 'Token inválido ou expirado.' });
@@ -104,6 +114,7 @@ async function requireCampusAccess(req, res, next) {
 module.exports = {
     requireIfprAuth,
     requireCampusAccess,
+    verifyTokenPayload,
     ASSIS_CAMPUS_ID,
     ASSIS_EXCLUSIVE_EMAIL
 };

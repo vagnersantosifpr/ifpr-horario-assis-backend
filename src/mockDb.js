@@ -123,6 +123,13 @@ class InMemoryCursor {
         return this;
     }
 
+    limit(n) {
+        if (typeof n === 'number' && n >= 0) {
+            this.docs = this.docs.slice(0, n);
+        }
+        return this;
+    }
+
     async toArray() {
         return JSON.parse(JSON.stringify(this.docs));
     }
@@ -183,6 +190,16 @@ class MockCollection {
                 const newDoc = { ...query };
                 if (update.$set) Object.assign(newDoc, update.$set);
                 if (update.$setOnInsert) Object.assign(newDoc, update.$setOnInsert);
+                if (update.$inc) {
+                    for (const key in update.$inc) {
+                        newDoc[key] = (Number(newDoc[key]) || 0) + Number(update.$inc[key]);
+                    }
+                }
+                if (update.$push) {
+                    for (const key in update.$push) {
+                        newDoc[key] = [update.$push[key]];
+                    }
+                }
                 if (!newDoc._id) newDoc._id = new ObjectId();
                 this.docs.push(newDoc);
                 return { matchedCount: 0, modifiedCount: 1, upsertedId: newDoc._id };
@@ -194,11 +211,22 @@ class MockCollection {
         if (update.$set) {
             Object.assign(doc, update.$set);
         }
+        if (update.$inc) {
+            for (const key in update.$inc) {
+                doc[key] = (Number(doc[key]) || 0) + Number(update.$inc[key]);
+            }
+        }
         if (update.$addToSet) {
             for (const key in update.$addToSet) {
                 if (!Array.isArray(doc[key])) doc[key] = [];
                 const val = update.$addToSet[key];
                 if (!doc[key].includes(val)) doc[key].push(val);
+            }
+        }
+        if (update.$push) {
+            for (const key in update.$push) {
+                if (!Array.isArray(doc[key])) doc[key] = [];
+                doc[key].push(update.$push[key]);
             }
         }
         return { matchedCount: 1, modifiedCount: 1 };
