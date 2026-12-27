@@ -1,28 +1,179 @@
-// Não precisa mais de MongoClient aqui, pois o 'db' virá como parâmetro
+/**
+ * mdx-generators/docentes.js
+ * Gerador de arquivos MDX para Professores/Docentes compatível com o Docusaurus
+ */
+
 const path = require('path');
 
-
-// --- ESTRUTURAS DE DADOS E TEMPLATES ---
-const timeStructure = [
-    { time: "07:30 - 08:20", size: 50 }, { time: "08:20 - 09:10", size: 50 },
-    { time: "09:25 - 10:15", size: 50 }, { time: "10:15 - 11:05", size: 50 },
-    { time: "11:05 - 11:55", size: 50 }, { time: "13:10 - 14:00", size: 50 },
-    { time: "14:00 - 14:50", size: 50 }, { time: "15:05 - 15:55", size: 50 },
-    { time: "15:55 - 16:45", size: 50 }, { time: "16:45 - 17:35", size: 50 },
-    { time: "17:35 - 19:00", size: 50 }, { time: "19:00 - 19:50", size: 50 }, { time: "19:50 - 20:40", size: 50 },
-    { time: "21:00 - 21:50", size: 50 }, { time: "21:50 - 22:40", size: 50 },
+const STANDARD_TIME_SLOTS = [
+  { time: '07:30 - 08:20', size: 50 },
+  { time: '08:20 - 09:10', size: 50 },
+  { time: '09:25 - 10:15', size: 50 },
+  { time: '10:15 - 11:05', size: 50 },
+  { time: '11:05 - 11:55', size: 50 },
+  { time: '13:10 - 14:00', size: 50 },
+  { time: '14:00 - 14:50', size: 50 },
+  { time: '15:05 - 15:55', size: 50 },
+  { time: '15:55 - 16:45', size: 50 },
+  { time: '16:45 - 17:35', size: 50 },
+  { time: '17:35 - 19:00', size: 50 },
+  { time: '19:00 - 19:50', size: 50 },
+  { time: '19:50 - 20:40', size: 50 },
+  { time: '21:00 - 21:50', size: 50 },
+  { time: '21:50 - 22:40', size: 50 },
 ];
 
-const createMdxContent = (teacherName, dataObject) => {
-    const dataString = JSON.stringify(dataObject, null, 2);
-    return `---
+const WEEKDAYS = [
+  'Segunda-Feira',
+  'Terça-Feira',
+  'Quarta-Feira',
+  'Quinta-Feira',
+  'Sexta-Feira',
+];
+
+const slugifyName = (value) =>
+  (value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'a_definir';
+
+const isConsecutiveSlot = (t1, t2) => {
+  const i1 = STANDARD_TIME_SLOTS.findIndex((s) => s.time === t1);
+  const i2 = STANDARD_TIME_SLOTS.findIndex((s) => s.time === t2);
+  return i1 !== -1 && i2 === i1 + 1;
+};
+
+/**
+ * Gera o conteúdo do arquivo .mdx de um docente
+ * @param {string} teacherName Nome do docente
+ * @param {Array} teacherAulas Lista de aulas do docente no semestre
+ * @param {Object} docenteInfo Dados completos (cargo, email, siape, etc.)
+ */
+function gerarDocenteMdx(teacherName, teacherAulas = [], docenteInfo = null) {
+  const byDayMap = {};
+  WEEKDAYS.forEach((d) => {
+    byDayMap[d] = [];
+  });
+
+  // Filtra atendimentos para o card de topo e aulas normais para a grade
+  const atendimentosAulas = (teacherAulas || []).filter((aula) => {
+    const subj = aula.disciplina || aula.Subject || '';
+    return subj.includes('Atendimento ao Aluno');
+  });
+
+  const aulasParaGrade = (teacherAulas || []).filter((aula) => {
+    const subj = aula.disciplina || aula.Subject || '';
+    return !subj.includes('Atendimento ao Aluno');
+  });
+
+  aulasParaGrade.forEach((aula) => {
+    const day = aula.dia || aula.Day;
+    const hour = aula.hora || aula.Hour;
+    if (!day || day === 'A definir' || !hour || hour === 'A definir') return;
+    if (!byDayMap[day]) byDayMap[day] = [];
+    byDayMap[day].push(aula);
+  });
+
+  const weekClasses = WEEKDAYS.map((dayName) => {
+    const rawList = byDayMap[dayName] || [];
+    rawList.sort((a, b) => {
+      const hA = a.hora || a.Hour;
+      const hB = b.hora || b.Hour;
+      const idxA = STANDARD_TIME_SLOTS.findIndex((s) => s.time === hA);
+      const idxB = STANDARD_TIME_SLOTS.findIndex((s) => s.time === hB);
+      return (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+    });
+
+    const dayClasses = [];
+    rawList.forEach((aula) => {
+      const subject = aula.disciplina || aula.Subject || '';
+      const classroom = slugifyName(aula.sala || aula.Room || 'a_definir');
+      const students = [aula.turma || aula['Students Sets'] || ''].filter(Boolean);
+      const time = aula.hora || aula.Hour || '';
+      const teachers = (aula.professores || aula.Teachers || '')
+        .split('+')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const prev = dayClasses[dayClasses.length - 1];
+      const isConsecutive =
+        prev &&
+        prev.subject === subject &&
+        prev.classroom === classroom &&
+        JSON.stringify(prev.students) === JSON.stringify(students) &&
+        isConsecutiveSlot(prev.lastTime, time);
+
+      if (isConsecutive) {
+        prev.size += 1;
+        prev.lastTime = time;
+      } else {
+        dayClasses.push({
+          subject,
+          size: 1,
+          teachers: teachers.length > 0 ? teachers : [teacherName],
+          classroom,
+          students,
+          time,
+          color: '',
+          lastTime: time,
+        });
+      }
+    });
+
+    dayClasses.forEach((c) => {
+      delete c.lastTime;
+    });
+
+    return {
+      dayName,
+      dayClasses,
+    };
+  });
+
+  const role =
+    docenteInfo?.funcao && docenteInfo.funcao !== 'Nenhuma'
+      ? docenteInfo.funcao
+      : (docenteInfo?.role || 'Professor(a)');
+  const notes = docenteInfo?.email || docenteInfo?.notes || '';
+
+  // Determina atendimentos ao aluno (aulas marcadas como atendimento ou objeto cadastrado)
+  let atendimentos = [];
+  if (atendimentosAulas.length > 0) {
+    atendimentos = WEEKDAYS.map((day) => {
+      const daySessions = atendimentosAulas
+        .filter((a) => (a.dia || a.Day) === day)
+        .sort((a, b) => (a.hora || a.Hour || '').localeCompare(b.hora || b.Hour || ''));
+      if (daySessions.length === 0) return null;
+      const first = (daySessions[0].hora || daySessions[0].Hour || '').split(' - ')[0];
+      const last = (daySessions[daySessions.length - 1].hora || daySessions[daySessions.length - 1].Hour || '').split(' - ')[1];
+      return { dia: day, horarios: `${first} às ${last}` };
+    }).filter(Boolean);
+  } else if (Array.isArray(docenteInfo?.atendimentos) && docenteInfo.atendimentos.length > 0) {
+    atendimentos = docenteInfo.atendimentos;
+  }
+
+  const dataPayload = {
+    title: teacherName,
+    base: '',
+    weekClasses,
+    atendimentos,
+    teacherInfo: {
+      role,
+      notes,
+    },
+    time: STANDARD_TIME_SLOTS,
+  };
+
+  return `---
 sidebar_label: '${teacherName}'
 ---
 
 import { Grid } from "@site/src/components/Grid";
 import BrowserOnly from "@docusaurus/BrowserOnly";
 
-export const data = ${dataString}
+export const data = ${JSON.stringify(dataPayload, null, 2)}
 
 # {data.title}
 
@@ -94,240 +245,111 @@ export const data = ${dataString}
   )}
 </BrowserOnly>
 `;
-};
-function sanitizeFilename(name) {
-    if (typeof name !== 'string' || !name) {
-        return '';
-    }
-
-    return name
-        .toLowerCase() // 1. Garante que tudo fique em minúsculas
-        .trim()
-        .replace(/\s+/g, '_') // 2. Substitui espaços por _
-        // 3. Remove acentuação
-        .replace(/[áàâãä]/g, 'a')
-        .replace(/[éèêë]/g, 'e')
-        .replace(/[íìîï]/g, 'i')
-        .replace(/[óòôõö]/g, 'o')
-        .replace(/[úùûü]/g, 'u')
-        .replace(/[ç]/g, 'c')
-        // 4. Remove caracteres inválidos para nomes de arquivo
-        .replace(/[^a-z0-9_.-]/g, '');
 }
 
-function sanitizeRoomName(roomName) {
-    if (typeof roomName !== 'string' || !roomName) {
-        return '';
-    }
+/**
+ * Gera todos os arquivos MDX para os docentes do semestre em memória para download em ZIP
+ * @param {object} db Conexão com o banco MongoDB
+ * @param {string} semestre Ex: "2026.1"
+ * @param {string} [campusId] Ex: "assis-chateaubriand"
+ * @returns {Promise<Array<{ path: string, content: string }>>}
+ */
+async function gerarMdxDocentes(db, semestre, campusId = 'assis-chateaubriand') {
+  console.log(`[MDX Generator] Iniciando geração para DOCENTES (Semestre: ${semestre}, Campus: ${campusId})...`);
+  const mdxFiles = [];
 
-    // Passo 1: Remove acentos de forma eficiente
-    const semAcentos = roomName
-        .normalize('NFD') // Separa os acentos das letras (ex: 'á' -> 'a' + '´')
-        .replace(/[\u0300-\u036f]/g, ''); // Remove os caracteres de acentuação
+  try {
+    const normalizeKey = (str) =>
+      (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '')
+        .trim();
 
-    // Passo 2: Converte, substitui e limpa
-    return semAcentos
-        .toLowerCase() // Converte para minúsculas
-        .replace(/\s+/g, '_') // A MUDANÇA PRINCIPAL: Substitui espaços por underscores
-        .replace(/[^a-z0-9_-]/g, '') // Remove tudo que NÃO for letra, número ou underscore
-        .replace(/_+/g, '_'); // Garante que não haja underscores duplos (ex: __)
-}
-
-// --- MUDANÇA PRINCIPAL: LÓGICA DENTRO DE UMA FUNÇÃO EXPORTÁVEL ---
-// A função agora recebe 'db' como um argumento.
-async function gerarMdxDocentes(db, semestre) {
-
-    console.log('[MDX Generator] Iniciando geração para DOCENTES...');
-    const mdxFiles = []; // Array para guardar os resultados em memória
-    const defaultDocentesFolder = 'outros';
-
-
+    // 1. Carrega dados complementares da coleção 'docentes_info'
+    const docentesInfoMap = new Map();
     try {
+      const infoDocs = await db.collection('docentes_info').find({
+        $or: [
+          { campusId },
+          { campus: new RegExp('assis', 'i') },
+          { campusId: { $exists: false } }
+        ]
+      }).toArray();
 
-        // --- ETAPA 1: DIAGNÓSTICO PROFUNDO DE DADOS ---
-        console.log('\n--- INICIANDO DIAGNÓSTICO PROFUNDO DE DADOS DE PROFESSORES ---');
-        const filtroSemestre = { semestre: semestre };
-        const todosOsProfessores = await db.collection('professores').find(filtroSemestre).toArray();
-        //const todosOsHorarios = await db.collection('horarios').find(filtroSemestre).toArray();
-        const todosOsHorarios = await db.collection('horarios').find(filtroSemestre).sort({
-            'Subject': 1,   // 3º Critério: Nome da Atividade (Para desempate)
-            'Hour': 1     // 2º Critério: Hora (Fundamental para o agrupamento)
-        }).toArray();
-
-
-        // Cria um conjunto de nomes da coleção 'professores' (a nossa "lista oficial")
-        const nomesOficiais = new Set(todosOsProfessores.map(p => p.Teacher ? p.Teacher.trim() : null).filter(Boolean));
-        console.log(`\n[DIAGNÓSTICO] Encontrados ${nomesOficiais.size} nomes de professores na coleção 'professores'.`);
-
-        // Cria um conjunto de todos os nomes individuais encontrados na coleção 'horarios'
-        const nomesNosHorarios = new Set();
-        todosOsHorarios.forEach(aula => {
-            if (aula.Teachers && typeof aula.Teachers === 'string') {
-                aula.Teachers.split('+').forEach(nome => nomesNosHorarios.add(nome.trim()));
-            }
-        });
-        console.log(`[DIAGNÓSTICO] Encontrados ${nomesNosHorarios.size} nomes de professores individuais na coleção 'horarios'.`);
-
-        // Compara os dois conjuntos
-        const nomesQueNaoCorrespondem = [];
-        for (const nome of nomesNosHorarios) {
-            if (!nomesOficiais.has(nome)) {
-                nomesQueNaoCorrespondem.push(nome);
-            }
-        }
-
-        if (nomesQueNaoCorrespondem.length > 0) {
-            console.error("\x1b[31m%s\x1b[0m", `\n[ERRO DE DADOS CRÍTICO] Os seguintes ${nomesQueNaoCorrespondem.length} nomes existem nos horários, mas NÃO na lista oficial de professores:`);
-            nomesQueNaoCorrespondem.sort().forEach(nome => console.log(` -> "${nome}"`));
-            console.error("\x1b[31m%s\x1b[0m", "Isso está impedindo a correspondência. Verifique os CSVs de origem para espaços, acentos ou nomes diferentes.\n");
-        } else {
-            console.log("\x1b[32m%s\x1b[0m", "\n[SUCESSO] Todos os nomes de professores nos horários correspondem à lista oficial. A lógica de filtragem deve funcionar.\n");
-        }
-        // --- FIM DO DIAGNÓSTICO ---
-
-        // --- ETAPA 2: TENTATIVA DE GERAÇÃO DE ARQUIVOS (Lógica principal) ---
-
-        let filesGenerated = 0;
-        for (const professor of todosOsProfessores) {
-            const teacherName = professor.Teacher ? professor.Teacher.trim() : null;
-            if (!teacherName) continue;
-
-            const aulasDoProfessor = todosOsHorarios.filter(aula => {
-                if (!aula.Teachers || typeof aula.Teachers !== 'string') return false;
-                const professoresDaAula = aula.Teachers.split('+').map(p => p.trim());
-                return professoresDaAula.includes(teacherName);
-            });
-
-            if (aulasDoProfessor.length > 0) {
-                console.log(`\nProcessando professor: "${teacherName}" (${aulasDoProfessor.length} aulas encontradas)`);
-
-                // O restante da sua lógica de agrupamento e escrita de arquivo vai aqui...
-                // const dailyGroupedActivities = {};
-                // for (const aula of aulasDoProfessor) {
-                //     if (!aula.Day || !aula.Hour) continue;
-                //     const groupKey = `${aula.Subject}-${aula.Teachers}-${aula['Students Sets']}`;
-                //     if (!dailyGroupedActivities[aula.Day]) dailyGroupedActivities[aula.Day] = {};
-                //     if (!dailyGroupedActivities[aula.Day][groupKey]) dailyGroupedActivities[aula.Day][groupKey] = [];
-                //     dailyGroupedActivities[aula.Day][groupKey].push(aula);
-                // }
-
-                // --- LÓGICA DE AGRUPAMENTO DE ATENDIMENTO AO ALUNO ---
-                const atendimentos = aulasDoProfessor.filter(aula =>
-                    aula.Subject && aula.Subject.includes("Atendimento ao Aluno")
-                );
-
-                // Remove atendimentos da lista de aulas que vão para a grade
-                const aulasParaGrade = aulasDoProfessor.filter(aula =>
-                    !aula.Subject || !aula.Subject.includes("Atendimento ao Aluno")
-                );
-
-                const diasDaSemana = ["Segunda-Feira", "Terça-Feira", "Quarta-Feira", "Quinta-Feira", "Sexta-Feira"];
-
-                // Formata os atendimentos para exibição em um Card único (sem duplicatas, em intervalo)
-                const atendimentosAgrupados = diasDaSemana.map(day => {
-                    const daySessions = atendimentos
-                        .filter(a => a.Day === day)
-                        .sort((a, b) => a.Hour.localeCompare(b.Hour));
-
-                    if (daySessions.length === 0) return null;
-
-                    const firstTime = daySessions[0].Hour.split(' - ')[0];
-                    const lastTime = daySessions[daySessions.length - 1].Hour.split(' - ')[1];
-
-                    const horarios = `${firstTime} às ${lastTime}`;
-
-                    return { dia: day, horarios };
-                }).filter(Boolean);
-
-                const weekClasses = diasDaSemana.map(day => {
-
-                    let dayActivities = aulasParaGrade.filter(aula => aula.Day === day);
-
-                    dayActivities.sort((a, b) => {
-                        const indexA = timeStructure.findIndex(t => t.time === a.Hour);
-                        const indexB = timeStructure.findIndex(t => t.time === b.Hour);
-                        return indexA - indexB;
-                    });
-
-                    const finalDayClasses = [];
-                    let currentBlock = null;
-
-                    for (const aula of dayActivities) {
-                        const timeIndex = timeStructure.findIndex(t => t.time === aula.Hour);
-                        if (timeIndex === -1) continue;
-
-                        const signature = `${aula.Subject}-${aula.Teachers}-${aula['Students Sets']}`;
-
-                        if (currentBlock) {
-                            const isSameSignature = currentBlock.signature === signature;
-                            const isContinuous = timeIndex === (currentBlock.lastTimeIndex + 1);
-
-                            if (isSameSignature && isContinuous) {
-                                currentBlock.data.size += 1;
-                                currentBlock.lastTimeIndex = timeIndex;
-                                continue;
-                            } else {
-                                finalDayClasses.push(currentBlock.data);
-                                currentBlock = null;
-                            }
-                        }
-
-                        currentBlock = {
-                            signature: signature,
-                            lastTimeIndex: timeIndex,
-                            data: {
-                                subject: aula.Subject,
-                                size: 1,
-                                teachers: (aula.Teachers || '').split('+').map(p => p.trim()),
-                                classroom: sanitizeRoomName(aula.Room),
-                                students: (aula['Students Sets'] || '').split(',').map(s => s.trim()),
-                                time: aula.Hour,
-                                color: ""
-                            }
-                        };
-                    }
-
-                    if (currentBlock) {
-                        finalDayClasses.push(currentBlock.data);
-                    }
-
-                    return { dayName: day, dayClasses: finalDayClasses };
-                });
-
-                const dataObject = {
-                    title: teacherName, base: "",
-                    weekClasses: weekClasses,
-                    atendimentos: atendimentosAgrupados,
-                    teacherInfo: {
-                        role: professor.Role || "Professor(a)",
-                        notes: professor.Comments || ""
-                    },
-                    time: timeStructure
-                };
-
-
-                const mdxContent = createMdxContent(teacherName, dataObject);
-                const fileName = `${sanitizeFilename(teacherName)}.mdx`;
-
-                // 3. EM VEZ DE ESCREVER NO DISCO, ADICIONA AO ARRAY
-                mdxFiles.push({
-                    path: path.join('horarios_docente_mdx_mongo', fileName), // Caminho completo dentro do ZIP
-                    content: mdxContent
-                });
-
-            }
-        }
-
-        console.log(`[MDX Generator] Geração para DOCENTES concluída. ${mdxFiles.length} arquivos preparados.`);
-        return mdxFiles; // Retorna o array com todos os arquivos em memória
-
-
-    } catch (error) {
-        console.error("[MDX Generator] Erro ao gerar MDX de docentes:", error);
-        throw error; // Lança o erro para a rota da API poder capturá-lo
+      infoDocs.forEach(d => {
+        if (d.nome) docentesInfoMap.set(normalizeKey(d.nome), d);
+        if (d.Teacher) docentesInfoMap.set(normalizeKey(d.Teacher), d);
+      });
+      console.log(`[MDX Generator] Carregados ${docentesInfoMap.size} registros de docentes_info.`);
+    } catch (err) {
+      console.warn('[MDX Generator] Aviso ao consultar docentes_info:', err.message);
     }
+
+    // 2. Filtro de horários e professores
+    const filtro = campusId
+      ? { semestre, $or: [{ campusId }, { campusId: { $exists: false } }] }
+      : { semestre };
+
+    const todosOsProfessores = await db.collection('professores').find(filtro).toArray();
+    const todosOsHorarios = await db.collection('horarios').find(filtro).sort({
+      'Subject': 1,
+      'Hour': 1
+    }).toArray();
+
+    // 3. Obtém conjunto de nomes oficiais de professores
+    const nomesProfessores = new Set();
+    todosOsProfessores.forEach(p => {
+      const n = p.Teacher || p.nome;
+      if (n) nomesProfessores.add(n.trim());
+    });
+
+    if (nomesProfessores.size === 0) {
+      todosOsHorarios.forEach(aula => {
+        if (aula.Teachers && typeof aula.Teachers === 'string') {
+          aula.Teachers.split('+').forEach(n => nomesProfessores.add(n.trim()));
+        }
+      });
+    }
+
+    console.log(`[MDX Generator] ${nomesProfessores.size} professores encontrados para processamento.`);
+
+    // 4. Gera arquivo MDX individual para cada docente
+    for (const teacherName of nomesProfessores) {
+      if (!teacherName) continue;
+
+      const aulasDoProfessor = todosOsHorarios.filter(aula => {
+        if (!aula.Teachers || typeof aula.Teachers !== 'string') return false;
+        const profs = aula.Teachers.split('+').map(p => p.trim());
+        return profs.includes(teacherName);
+      });
+
+      if (aulasDoProfessor.length === 0) continue;
+
+      const docenteInfo = docentesInfoMap.get(normalizeKey(teacherName)) || null;
+      const mdxContent = gerarDocenteMdx(teacherName, aulasDoProfessor, docenteInfo);
+      const fileName = `${slugifyName(teacherName)}.mdx`;
+
+      mdxFiles.push({
+        path: path.join('horarios_docente_mdx_mongo', fileName),
+        content: mdxContent
+      });
+    }
+
+    console.log(`[MDX Generator] Geração para DOCENTES concluída: ${mdxFiles.length} arquivos gerados.`);
+    return mdxFiles;
+  } catch (error) {
+    console.error('[MDX Generator] Erro ao gerar MDX de docentes:', error);
+    throw error;
+  }
 }
 
-
-// 4. EXPORTAR A FUNÇÃO
-module.exports = { gerarMdxDocentes };
+module.exports = {
+  gerarDocenteMdx,
+  slugifyName,
+  STANDARD_TIME_SLOTS,
+  WEEKDAYS,
+  gerarMdxDocentes,
+  sanitizeFilename: slugifyName
+};

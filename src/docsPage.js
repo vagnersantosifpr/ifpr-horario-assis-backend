@@ -431,13 +431,81 @@ const API_CATALOG = [
     {
         category: 'Exportação MDX & FET',
         method: 'POST',
-        path: '/api/gerar-mdx-memoria/:semestre',
-        auth: 'Campus (Membro)',
-        summary: 'Gera em memória e retorna um arquivo .zip contendo os arquivos .mdx (turmas, salas e docentes) para o Docusaurus.',
+        path: '/api/docentes/importar-csv',
+        auth: 'Campus (Membro) / Admin',
+        summary: 'Importa e persiste no MongoDB (coleção docentes_info) a relação completa de docentes via arquivo CSV (delimitado por ; ou ,) com SIAPE, E-mail, Área, Cargo/Função e limites de ensino.',
         query: [],
-        headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
+        headers: ['X-Campus-Id: <slug>', 'Content-Type: multipart/form-data ou application/json'],
+        body: 'FormData { csvFile: <arquivo.csv> } OU JSON { csv: "Nome;SIAPE;..." }',
+        response: {
+            success: true,
+            message: '58 docentes importados/atualizados com sucesso no banco de dados.',
+            total: 58,
+            campusId: 'assis-chateaubriand'
+        },
+        testUrl: '/api/docentes/info'
+    },
+    {
+        category: 'Exportação MDX & FET',
+        method: 'GET',
+        path: '/api/docentes/info',
+        auth: 'Pública / Campus',
+        summary: 'Retorna a lista completa de docentes com seus dados cadastrais (função/cargo, e-mail, SIAPE, limites de ensino e campus).',
+        query: ['q=Alex (opcional)', 'area=Informática (opcional)'],
+        headers: ['X-Campus-Id: <slug> (opcional)'],
         body: null,
-        response: 'Binary stream (application/zip) -> horarios_mdx_<campusId>_YYYY-MM-DD.zip'
+        response: {
+            campusId: 'assis-chateaubriand',
+            total: 58,
+            docentes: [
+                {
+                    nome: 'Alex Miyamoto Mussi',
+                    siape: '1897650',
+                    email: 'alex.mussi@ifpr.edu.br',
+                    area: 'Elétrica',
+                    macroarea: 'Engenharia',
+                    regime: 'DE',
+                    situacao: 'Ativo',
+                    funcao: 'Coordenador de Curso',
+                    limiteMinimo: 5,
+                    limiteMaximo: 10,
+                    metaCH: 8,
+                    campus: 'Assis',
+                    campusId: 'assis-chateaubriand'
+                }
+            ]
+        },
+        testUrl: '/api/docentes/info'
+    },
+    {
+        category: 'Exportação MDX & FET',
+        method: 'GET',
+        path: '/api/docentes/mdx/:nome',
+        auth: 'Pública / Campus',
+        summary: 'Gera e retorna a estrutura MDX Docusaurus individual de um docente com cards de Atendimento ao Aluno, Informações (Cargo, E-mail) e Grid de aulas.',
+        query: ['semestre=2026.1 (obrigatório)', 'format=raw (opcional para baixar texto puro)'],
+        headers: ['X-Campus-Id: <slug> (opcional)'],
+        body: null,
+        response: {
+            teacherName: 'Alex Miyamoto Mussi',
+            fileName: 'alex_miyamoto_mussi.mdx',
+            aulasEncontradas: 8,
+            docenteInfo: { funcao: 'Coordenador de Curso', email: 'alex.mussi@ifpr.edu.br' },
+            mdx: '---\nsidebar_label: \'Alex Miyamoto Mussi\'\n---\n...'
+        },
+        testUrl: '/api/docentes/mdx/Alex%20Miyamoto%20Mussi?semestre=2026.1'
+    },
+    {
+        category: 'Exportação MDX & FET',
+        method: 'GET / POST',
+        path: '/api/gerar-mdx-memoria/:semestre',
+        auth: 'Campus (Membro) / Pública',
+        summary: 'Gera em memória e retorna um arquivo .zip contendo todos os arquivos .mdx (turmas, salas e docentes formatados para Docusaurus). Pode ser acionado via link direto GET ou POST.',
+        query: [],
+        headers: ['X-Campus-Id: <slug>'],
+        body: null,
+        response: 'Binary stream (application/zip) -> horarios_mdx_<campusId>_<semestre>_YYYY-MM-DD.zip',
+        testUrl: '/api/gerar-mdx-memoria/2026.1'
     },
     {
         category: 'Exportação MDX & FET',

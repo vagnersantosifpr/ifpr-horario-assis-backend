@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const { MongoClient, ObjectId } = require('mongodb');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
 
 // Middlewares de autenticação e isolamento multi-campus (Firebase ID Token)
 const {
@@ -19,7 +21,7 @@ const execPromise = util.promisify(exec);
 const archiver = require('archiver');
 const { gerarMdxTurmas } = require('./mdx-generators/turmas.js');
 const { gerarMdxSalas } = require('./mdx-generators/salas.js');
-const { gerarMdxDocentes } = require('./mdx-generators/docentes.js');
+const { gerarMdxDocentes, gerarDocenteMdx, slugifyName } = require('./mdx-generators/docentes.js');
 
 const multer = require('multer');
 const xml2js = require('xml2js');
@@ -160,11 +162,103 @@ app.use(express.json({ limit: '50mb' }));
 
 let db;
 
+function parseDocentesCsv(csvString, campusId = ASSIS_CAMPUS_ID) {
+    if (!csvString || typeof csvString !== 'string') return [];
+
+    const cleanStr = csvString.replace(/^\uFEFF/, '').trim();
+    const lines = cleanStr.split(/\r?\n/).filter(line => line.trim().length > 0);
+    if (lines.length <= 1) return [];
+
+    const headerLine = lines[0];
+    const separator = headerLine.includes(';') ? ';' : ',';
+    const headers = headerLine.split(separator).map(h => h.trim().replace(/^["']|["']$/g, ''));
+
+    const results = [];
+    for (let i = 1; i < lines.length; i++) {
+        const rawLine = lines[i].trim();
+        if (!rawLine) continue;
+
+        const cols = rawLine.split(separator).map(c => c.trim().replace(/^["']|["']$/g, ''));
+        if (cols.length === 0 || !cols[0]) continue;
+
+        const row = {};
+        headers.forEach((h, idx) => {
+            row[h] = cols[idx] !== undefined ? cols[idx] : '';
+        });
+
+        const nome = row['Nome'] || row['nome'] || cols[0] || '';
+        if (!nome) continue;
+
+        results.push({
+            nome,
+            Teacher: nome,
+            siape: row['SIAPE'] || row['siape'] || (cols[1] || ''),
+            email: row['E-mail'] || row['Email'] || row['email'] || (cols[2] || ''),
+            area: row['Área'] || row['Area'] || row['area'] || (cols[3] || ''),
+            macroarea: row['Macroárea'] || row['Macroarea'] || row['macroarea'] || (cols[4] || ''),
+            regime: row['Regime'] || row['regime'] || (cols[5] || ''),
+            situacao: row['Situação'] || row['Situacao'] || row['situacao'] || (cols[6] || ''),
+            funcao: row['Função (FG/CD)'] || row['Função'] || row['funcao'] || (cols[7] || 'Nenhuma'),
+            limiteMinimo: Number(row['Limite Mínimo (h/a)'] || cols[8]) || 0,
+            limiteMaximo: Number(row['Limite Máximo (h/a)'] || cols[9]) || 0,
+            metaCH: Number(row['Meta CH (h/a)'] || cols[10]) || 0,
+            campus: row['Campus'] || row['campus'] || 'Assis',
+            campusId: campusId || ASSIS_CAMPUS_ID,
+            updatedAt: new Date()
+        });
+    }
+
+    return results;
+}
+
+async function seedDocentesFromCsvIfEmpty(database) {
+    if (!database) return;
+    try {
+        const count = await database.collection('docentes_info').countDocuments({ campusId: ASSIS_CAMPUS_ID });
+        if (count > 0) {
+            console.log(`[Docentes Info] Coleção 'docentes_info' já possui ${count} registros para ${ASSIS_CAMPUS_ID}.`);
+            return;
+        }
+
+        const candidatePaths = [
+            path.join(__dirname, 'public/assets/aistudio/docentes_ativos_limites_ensino_13ba7944.csv'),
+            path.join(process.cwd(), 'public/assets/aistudio/docentes_ativos_limites_ensino_13ba7944.csv')
+        ];
+        let csvContent = null;
+        for (const p of candidatePaths) {
+            if (fs.existsSync(p)) {
+                csvContent = fs.readFileSync(p, 'utf-8');
+                break;
+            }
+        }
+
+        if (!csvContent) {
+            console.warn('[Docentes Info] Arquivo CSV inicial não encontrado para auto-seed.');
+            return;
+        }
+
+        const docentes = parseDocentesCsv(csvContent, ASSIS_CAMPUS_ID);
+        if (docentes.length > 0) {
+            for (const doc of docentes) {
+                await database.collection('docentes_info').updateOne(
+                    { campusId: ASSIS_CAMPUS_ID, nome: doc.nome },
+                    { $set: doc },
+                    { upsert: true }
+                );
+            }
+            console.log(`\x1b[32m%s\x1b[0m`, `[Docentes Info] Auto-seed concluído com sucesso: ${docentes.length} docentes cadastrados.`);
+        }
+    } catch (err) {
+        console.warn('[Docentes Info] Aviso no auto-seed de docentes:', err.message);
+    }
+}
+
 async function connectToDb() {
     if (!mongoUrl) {
         console.warn("\x1b[33m%s\x1b[0m", "[AI Studio] AVISO: MONGODB_URI não configurada no .env. Inicializando banco de dados mock em memória.");
         db = createInMemoryDb();
         app.locals.db = db;
+        await seedDocentesFromCsvIfEmpty(db);
         return;
     }
     try {
@@ -173,10 +267,12 @@ async function connectToDb() {
         db = client.db(dbName);
         app.locals.db = db;
         console.log("\x1b[32m%s\x1b[0m", `Conectado ao banco de dados '${dbName}' com sucesso.`);
+        await seedDocentesFromCsvIfEmpty(db);
     } catch (err) {
         console.warn("\x1b[33m%s\x1b[0m", "AVISO: Falha ao conectar ao MongoDB remoto. Ativando fallback em memória.");
         db = createInMemoryDb();
         app.locals.db = db;
+        await seedDocentesFromCsvIfEmpty(db);
     }
 }
 
@@ -1688,19 +1784,144 @@ app.get('/api/horarios/professor/:nome', requireCampusReadAccess, async (req, re
 });
 
 // =========================================================================
+// GESTÃO CADASTRAL E IMPORTAÇÃO DE DOCENTES (CSV / MONGODB)
+// =========================================================================
+
+app.post('/api/docentes/importar-csv', upload.single('csvFile'), async (req, res) => {
+    if (!db) return res.status(503).json({ error: 'Serviço de banco de dados indisponível.' });
+    try {
+        const campusId = (req.headers['x-campus-id'] || req.query.campusId || req.body?.campusId || ASSIS_CAMPUS_ID).toString().trim().toLowerCase();
+        let csvText = '';
+        if (req.file && req.file.buffer) {
+            csvText = req.file.buffer.toString('utf-8');
+        } else if (req.body && (req.body.csv || req.body.csvData || typeof req.body === 'string')) {
+            csvText = req.body.csv || req.body.csvData || req.body;
+        }
+
+        let docentes = [];
+        if (Array.isArray(req.body?.docentes)) {
+            docentes = req.body.docentes.map(d => ({ ...d, campusId, updatedAt: new Date() }));
+        } else if (csvText) {
+            docentes = parseDocentesCsv(csvText, campusId);
+        }
+
+        if (docentes.length === 0) {
+            return res.status(400).json({
+                error: 'Nenhum registro de docente válido foi extraído. Envie um arquivo CSV (campo: csvFile) ou JSON com campo csv ou docentes.'
+            });
+        }
+
+        let totalUpserted = 0;
+        for (const doc of docentes) {
+            const filter = doc.siape
+                ? { campusId, siape: doc.siape }
+                : { campusId, nome: doc.nome };
+            await db.collection('docentes_info').updateOne(filter, { $set: doc }, { upsert: true });
+            totalUpserted++;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: `${totalUpserted} docentes importados/atualizados com sucesso no banco de dados.`,
+            total: totalUpserted,
+            campusId,
+            docentes
+        });
+    } catch (error) {
+        console.error('[POST /api/docentes/importar-csv] Erro:', error);
+        res.status(500).json({ error: 'Erro interno ao importar CSV de docentes.' });
+    }
+});
+
+app.get('/api/docentes/info', requireCampusReadAccess, async (req, res) => {
+    if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
+    try {
+        const campusId = req.campusId || ASSIS_CAMPUS_ID;
+        const { q, area } = req.query;
+        const query = {
+            $or: [
+                { campusId },
+                { campus: new RegExp('assis', 'i') },
+                { campusId: { $exists: false } }
+            ]
+        };
+
+        if (q) {
+            query.nome = new RegExp(q.toString().trim(), 'i');
+        }
+        if (area) {
+            query.area = new RegExp(area.toString().trim(), 'i');
+        }
+
+        const docentes = await db.collection('docentes_info').find(query).sort({ nome: 1 }).toArray();
+        res.status(200).json({
+            campusId,
+            total: docentes.length,
+            docentes
+        });
+    } catch (error) {
+        console.error('[GET /api/docentes/info] Erro:', error);
+        res.status(500).json({ error: 'Erro ao buscar dados cadastrais dos docentes.' });
+    }
+});
+
+app.get('/api/docentes/mdx/:nome', requireCampusReadAccess, async (req, res) => {
+    const { semestre } = req.query;
+    const campusId = req.campusId || ASSIS_CAMPUS_ID;
+    if (!semestre) return res.status(400).json({ error: 'Parâmetro semestre é obrigatório.' });
+    if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
+
+    try {
+        const nomeProfessor = decodeURIComponent(req.params.nome);
+        const filtro = campusId
+            ? { semestre, 'Teachers': { $regex: nomeProfessor, $options: 'i' }, $or: [{ campusId }, { campusId: { $exists: false } }] }
+            : { semestre, 'Teachers': { $regex: nomeProfessor, $options: 'i' } };
+
+        const aulasDoProfessor = await db.collection('horarios').find(filtro).sort({ Subject: 1, Hour: 1 }).toArray();
+
+        const docenteInfo = await db.collection('docentes_info').findOne({
+            $or: [
+                { campusId, nome: { $regex: nomeProfessor, $options: 'i' } },
+                { nome: { $regex: nomeProfessor, $options: 'i' } }
+            ]
+        });
+
+        const mdx = gerarDocenteMdx(nomeProfessor, aulasDoProfessor, docenteInfo);
+        const fileName = `${slugifyName(nomeProfessor)}.mdx`;
+
+        if (req.query.format === 'raw') {
+            res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+            return res.send(mdx);
+        }
+
+        res.status(200).json({
+            teacherName: nomeProfessor,
+            fileName,
+            aulasEncontradas: aulasDoProfessor.length,
+            docenteInfo,
+            mdx
+        });
+    } catch (error) {
+        console.error('[GET /api/docentes/mdx/:nome] Erro:', error);
+        res.status(500).json({ error: 'Erro ao gerar MDX do docente.' });
+    }
+});
+
+// =========================================================================
 // GERAÇÃO DE ARQUIVOS MDX
 // =========================================================================
 
-app.post('/api/gerar-mdx-memoria/:semestre', requireIfprAuth, requireCampusAccess, async (req, res) => {
+async function handleGerarMdxMemoria(req, res) {
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
 
     const { semestre } = req.params;
-    const campusId = req.campusId;
+    const campusId = req.campusId || (req.headers['x-campus-id'] || req.query.campusId || ASSIS_CAMPUS_ID).toString().trim().toLowerCase();
     if (!semestre) return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
 
     try {
-        const zipFileName = `horarios_mdx_${campusId}_${new Date().toISOString().split('T')[0]}.zip`;
+        const zipFileName = `horarios_mdx_${campusId}_${semestre}_${new Date().toISOString().split('T')[0]}.zip`;
         res.attachment(zipFileName);
+        res.setHeader('Content-Type', 'application/zip');
 
         const archive = archiver('zip', { zlib: { level: 9 } });
         archive.on('end', () => res.end());
@@ -1720,12 +1941,15 @@ app.post('/api/gerar-mdx-memoria/:semestre', requireIfprAuth, requireCampusAcces
 
         await archive.finalize();
     } catch (error) {
-        console.error("[POST /api/gerar-mdx-memoria] Erro:", error);
+        console.error("[gerar-mdx-memoria] Erro:", error);
         if (!res.headersSent) {
             res.status(500).json({ error: 'Falha ao gerar o arquivo ZIP.' });
         }
     }
-});
+}
+
+app.post('/api/gerar-mdx-memoria/:semestre', requireCampusReadAccess, handleGerarMdxMemoria);
+app.get('/api/gerar-mdx-memoria/:semestre', requireCampusReadAccess, handleGerarMdxMemoria);
 
 app.post('/api/gerar-mdx', requireIfprAuth, requireCampusAccess, async (req, res) => {
     const scriptTurmas = 'node scripts/gerador_class_mdx_from_mongo.js';
