@@ -223,7 +223,7 @@ async function gerarMdxTurmas(db, semestref, campusId = 'assis-chateaubriand') {
 
             // 3. EM VEZ DE ESCREVER NO DISCO, ADICIONA AO ARRAY
             mdxFiles.push({
-                path: path.join('horarios_turmas_mdx_mongo', subfolderName, fileName), // Caminho completo dentro do ZIP
+                path: path.posix.join('turma', subfolderName, fileName), // Caminho completo dentro do ZIP
                 content: mdxContent
             });
         }

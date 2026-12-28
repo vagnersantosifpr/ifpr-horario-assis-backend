@@ -44,6 +44,18 @@ const API_CATALOG = [
         response: { service: 'IFPR Horários FET Backend', totalEndpoints: 49, endpoints: [] },
         testUrl: '/api/docs'
     },
+    {
+        category: 'Sistema',
+        method: 'GET',
+        path: '/api/manual',
+        auth: 'Pública',
+        summary: 'Retorna o Manual Completo de Integração Frontend em Markdown (use ?download=1 para baixar como arquivo MANUAL_FRONTEND_API.md).',
+        query: ['download=1 (opcional para download)'],
+        headers: [],
+        body: null,
+        response: '# Manual Completo de Integração Frontend — IFPR Horários FET Backend ...',
+        testUrl: '/api/manual'
+    },
 
     // --- CAMPI & SEMESTRES ---
     {
@@ -544,7 +556,7 @@ const API_CATALOG = [
         method: 'GET / POST',
         path: '/api/gerar-mdx-memoria/:semestre',
         auth: 'Campus (Membro)',
-        summary: 'Gera em memória e retorna um arquivo .zip contendo todos os arquivos .mdx (turmas, salas e docentes formatados para Docusaurus), isolados por campus e com suporte a subpasta de versão (?versao=v1).',
+        summary: 'Gera em memória e retorna um arquivo .zip com as pastas professor/, sala/ e turma/ contendo os arquivos .mdx formatados para Docusaurus, isolados por campus e com suporte opcional a subpasta de versão (?versao=v1).',
         query: ['versao=v1 (opcional; usa subpastaVersao do campus se omitido)'],
         headers: ['Authorization: Bearer <Firebase ID Token>', 'X-Campus-Id: <slug>'],
         body: null,
@@ -771,6 +783,8 @@ function renderDocsHtml(port) {
                     <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">API Online • Porta ${port}</span>
                     <span class="text-xs text-slate-500">•</span>
                     <a href="/api/docs" target="_blank" class="text-xs text-indigo-400 hover:text-indigo-300 font-mono underline">JSON Spec (/api/docs)</a>
+                    <span class="text-xs text-slate-500">•</span>
+                    <a href="/api/manual?download=1" class="text-xs text-emerald-400 hover:text-emerald-300 font-mono underline">Baixar Manual (.md)</a>
                 </div>
                 <h1 class="text-2xl md:text-3xl font-bold text-white mt-1.5">IFPR Horários FET Backend</h1>
                 <p class="text-slate-400 text-sm mt-1">Documentação Oficial para Integração Frontend • Arquitetura Multi-Campus, RBAC e Motor FET v7.2.6</p>
@@ -803,7 +817,7 @@ function renderDocsHtml(port) {
             <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
                 <div class="text-xs font-medium text-slate-400 uppercase tracking-wider">Rate Limit & Payload</div>
                 <div class="text-sm font-semibold text-white mt-1">500 req / 15 min por IP</div>
-                <div class="text-xs text-amber-400 mt-1.5 font-mono">JSON até 50MB • .fet XML</div>
+                <div class="text-xs text-amber-400 mt-1.5 font-mono">JSON 50MB • Upload 15MB (.fet/.csv)</div>
             </div>
         </div>
 
@@ -814,6 +828,9 @@ function renderDocsHtml(port) {
             </button>
             <button id="tabBtn-guide" onclick="switchMainTab('guide')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition">
                 Guia de Integração Frontend
+            </button>
+            <button id="tabBtn-manual" onclick="switchMainTab('manual')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition">
+                Manual Completo (.md)
             </button>
             <button id="tabBtn-sandbox" onclick="switchMainTab('sandbox')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition">
                 Sandbox / Testador Ao Vivo
@@ -937,6 +954,24 @@ export async function apiFetch&lt;T = any&gt;(
             </div>
         </section>
 
+        <!-- TAB 2.5: COMPLETE MARKDOWN MANUAL -->
+        <section id="tab-manual" class="hidden space-y-4">
+            <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Manual Completo de Integração Frontend</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Todas as rotas, headers, RBAC, exemplos TypeScript, CSV de docentes, exportação MDX e checklist Render/Vercel.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button id="copyManualBtn" onclick="copyManual()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition">Copiar Markdown</button>
+                    <a href="/api/manual?download=1" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">Baixar MANUAL_FRONTEND_API.md</a>
+                    <a href="/api/manual" target="_blank" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">Abrir Texto Puro</a>
+                </div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 overflow-x-auto">
+                <pre id="manualRawContent" class="text-xs text-slate-200 font-mono whitespace-pre-wrap leading-relaxed">Carregando manual completo...</pre>
+            </div>
+        </section>
+
         <!-- TAB 3: LIVE SANDBOX -->
         <section id="tab-sandbox" class="hidden space-y-6">
             <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1027,6 +1062,7 @@ export async function apiFetch&lt;T = any&gt;(
 
         const authStyles = {
             'Pública': 'bg-emerald-950/60 text-emerald-300 border-emerald-800/50',
+            'Pública (básico) / Campus (completo)': 'bg-sky-950/60 text-sky-300 border-sky-800/50',
             'Leitura Campus': 'bg-teal-950/60 text-teal-300 border-teal-800/50',
             'Autenticado': 'bg-indigo-950/60 text-indigo-300 border-indigo-800/50',
             'Autenticado (ou Bloqueado)': 'bg-indigo-950/60 text-indigo-300 border-indigo-800/50',
@@ -1035,8 +1071,33 @@ export async function apiFetch&lt;T = any&gt;(
             'Admin Campus': 'bg-rose-950/60 text-rose-300 border-rose-800/50'
         };
 
+        let manualLoaded = false;
+
+        async function loadManual() {
+            if (manualLoaded) return;
+            const el = document.getElementById('manualRawContent');
+            try {
+                const res = await fetch('/api/manual');
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                el.textContent = await res.text();
+                manualLoaded = true;
+            } catch (err) {
+                el.textContent = 'Não foi possível carregar o manual: ' + err.message;
+            }
+        }
+
+        function copyManual() {
+            const text = document.getElementById('manualRawContent').textContent || '';
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copyManualBtn');
+                const orig = btn.textContent;
+                btn.textContent = 'Copiado!';
+                setTimeout(() => { btn.textContent = orig; }, 1800);
+            });
+        }
+
         function switchMainTab(tab) {
-            ['docs', 'guide', 'sandbox'].forEach(t => {
+            ['docs', 'guide', 'manual', 'sandbox'].forEach(t => {
                 document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById('tabBtn-' + t);
                 if (t === tab) {
@@ -1045,6 +1106,9 @@ export async function apiFetch&lt;T = any&gt;(
                     btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition';
                 }
             });
+            if (tab === 'manual') {
+                loadManual();
+            }
         }
 
         function renderCategories() {

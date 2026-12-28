@@ -466,6 +466,19 @@ app.get('/api/docs', (req, res) => {
     });
 });
 
+app.get('/api/manual', (req, res) => {
+    const manualPath = path.join(__dirname, 'MANUAL_FRONTEND_API.md');
+    if (!fs.existsSync(manualPath)) {
+        return res.status(404).json({ error: 'Manual não encontrado.' });
+    }
+    const content = fs.readFileSync(manualPath, 'utf-8');
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    if (req.query.download === '1' || req.query.download === 'true') {
+        res.setHeader('Content-Disposition', 'attachment; filename="MANUAL_FRONTEND_API.md"');
+    }
+    res.status(200).send(content);
+});
+
 app.get('/', (req, res) => {
     res.type('html').send(renderDocsHtml(port));
 });

@@ -257,8 +257,8 @@ export const data = ${JSON.stringify(dataPayload, null, 2)}
 async function gerarMdxDocentes(db, semestre, campusId = 'assis-chateaubriand', options = {}) {
   const isAssis = !campusId || campusId === 'assis-chateaubriand';
   const baseFolder = options.subfolder
-    ? path.posix.join(String(options.subfolder).replace(/[^a-zA-Z0-9._-]/g, '_'), 'horarios_docente_mdx_mongo')
-    : 'horarios_docente_mdx_mongo';
+    ? path.posix.join(String(options.subfolder).replace(/[^a-zA-Z0-9._-]/g, '_'), 'professor')
+    : 'professor';
 
   console.log(`[MDX Generator] Iniciando geração para DOCENTES (Semestre: ${semestre}, Campus: ${campusId})...`);
   const mdxFiles = [];
