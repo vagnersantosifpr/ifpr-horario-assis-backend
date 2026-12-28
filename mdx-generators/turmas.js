@@ -68,13 +68,16 @@ function sanitizeRoomName(roomName) {
 
 // --- MUDANÇA PRINCIPAL: LÓGICA DENTRO DE UMA FUNÇÃO EXPORTÁVEL ---
 // A função agora recebe 'db' como um argumento.
-async function gerarMdxTurmas(db, semestref) {
-    console.log('[MDX Generator] Iniciando geração para TURMAS...');
+async function gerarMdxTurmas(db, semestref, campusId = 'assis-chateaubriand') {
+    console.log(`[MDX Generator] Iniciando geração para TURMAS (Semestre: ${semestref}, Campus: ${campusId})...`);
     const mdxFiles = []; // Array para guardar os resultados em memória
     const defaultCourseFolder = 'outros';
 
     try {
-        const filtroSemestre = { semestre: semestref };
+        const isAssis = !campusId || campusId === 'assis-chateaubriand';
+        const filtroSemestre = isAssis
+            ? { semestre: semestref, $or: [{ campusId: 'assis-chateaubriand' }, { campusId: { $exists: false } }] }
+            : { semestre: semestref, campusId };
 
         // 1. OBTER DADOS DO MONGODB (Lógica idêntica ao script original)
         const turmasUnicas = await db.collection('horarios').distinct('Students Sets', filtroSemestre);

@@ -32,6 +32,18 @@ const API_CATALOG = [
         response: { message: 'Parabéns! A API está funcionando!' },
         testUrl: '/api/test'
     },
+    {
+        category: 'Sistema',
+        method: 'GET',
+        path: '/api/docs',
+        auth: 'Pública',
+        summary: 'Retorna em JSON o catálogo estruturado de endpoints, políticas de CORS e requisitos de autenticação.',
+        query: [],
+        headers: [],
+        body: null,
+        response: { service: 'IFPR Horários FET Backend', totalEndpoints: 49, endpoints: [] },
+        testUrl: '/api/docs'
+    },
 
     // --- CAMPI & SEMESTRES ---
     {
@@ -95,27 +107,33 @@ const API_CATALOG = [
             turnos: ['diurno', 'noturno'],
             horariosGrade: { diurno: ['07:30 - 08:20'], noturno: ['19:00 - 19:50'] },
             turmasIniciais: ['1-INFO', '2-INFO'],
+            repositorio: 'org/horarios-docusaurus',
+            versaoHorario: '2026.1-v1',
+            subpastaVersao: '2026.1-v1',
             publico: true
         },
         response: {
-            campus: { slug: 'curitiba', nome: 'Campus Curitiba', sigla: 'CURITIBA', semestreAtivo: '2026.1' }
+            campus: { slug: 'curitiba', nome: 'Campus Curitiba', sigla: 'CURITIBA', semestreAtivo: '2026.1', repositorio: 'org/horarios-docusaurus', versaoHorario: '2026.1-v1', subpastaVersao: '2026.1-v1' }
         }
     },
     {
         category: 'Campi & Semestres',
         method: 'PUT',
         path: '/api/campi/meu-campus',
-        auth: 'Campus (Membro)',
-        summary: 'Atualiza configurações do campus ativo (nome, sigla, cidade, turnos, grade de horários, semestreAtivo e visibilidade pública).',
+        auth: 'Admin Campus',
+        summary: 'Atualiza configurações do campus ativo (nome, sigla, cidade, turnos, grade de horários, semestreAtivo, repositório, versão/subpasta do horário e visibilidade pública).',
         query: ['campusId (opcional se enviar header X-Campus-Id)'],
         headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
         body: {
             nome: 'Campus Assis Chateaubriand',
             semestreAtivo: '2026.1',
+            repositorio: 'ifpr-assis/horarios-site',
+            versaoHorario: '2026.1-v2',
+            subpastaVersao: '2026.1-v2',
             turnos: ['diurno', 'noturno'],
             publico: false
         },
-        response: { campus: { slug: 'assis-chateaubriand', semestreAtivo: '2026.1' } }
+        response: { campus: { slug: 'assis-chateaubriand', semestreAtivo: '2026.1', versaoHorario: '2026.1-v2', subpastaVersao: '2026.1-v2' } }
     },
     {
         category: 'Campi & Semestres',
@@ -342,6 +360,17 @@ const API_CATALOG = [
         body: null,
         response: [{ timestamp: '2026-12-06T08:00:00Z', usuario: 'vagner.simoes@ifpr.edu.br', turma: 'IIW2026A', resumoAlteracoes: ['Disciplina movida...'] }]
     },
+    {
+        category: 'Horários & Aulas',
+        method: 'GET',
+        path: '/api/logs/:turma',
+        auth: 'Campus (Membro)',
+        summary: 'Lista o histórico de alterações filtrado por turma específica no semestre.',
+        query: ['semestre (obrigatório)'],
+        headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
+        body: null,
+        response: [{ timestamp: '2026-12-06T08:00:00Z', usuario: 'vagner.simoes@ifpr.edu.br', turma: 'IIW2026A', resumoAlteracoes: [] }]
+    },
 
     // --- VALIDAÇÃO & REGRAS FET ---
     {
@@ -354,15 +383,30 @@ const API_CATALOG = [
         headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
         body: {
             semestre: '2026.1',
-            idAulaMovida: '690b4e84bfb6b532e70117a8',
             professor: 'Alex Soares de Brito',
+            dia: 'Segunda-Feira',
+            hora: '07:30 - 08:20',
             sala: 'Sala 16-2',
-            diaDestino: 'Segunda-Feira',
-            horaDestino: '07:30 - 08:20',
-            turmaDestino: 'IIW2026A',
-            forcarSemRestricoes: false
+            nomeTurma: 'IIW2026A',
+            activityIdMovida: '690b4e84bfb6b532e70117a8',
+            activityIdDestino: null
         },
-        response: { valido: true, avisos: [] }
+        response: { valido: true, message: 'Horário válido!' }
+    },
+    {
+        category: 'Validação & Regras FET',
+        method: 'POST',
+        path: '/api/horarios/validar2',
+        auth: 'Campus (Membro)',
+        summary: 'Validação rápida de quantidade de turnos distintos ocupados por um docente em determinado dia.',
+        query: [],
+        headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
+        body: {
+            professor: 'Alex Soares de Brito',
+            dia: 'Segunda-Feira',
+            semestre: '2026.1'
+        },
+        response: { valido: true, turnosAtuais: 2 }
     },
     {
         category: 'Validação & Regras FET',
@@ -432,10 +476,10 @@ const API_CATALOG = [
         category: 'Exportação MDX & FET',
         method: 'POST',
         path: '/api/docentes/importar-csv',
-        auth: 'Campus (Membro) / Admin',
-        summary: 'Importa e persiste no MongoDB (coleção docentes_info) a relação completa de docentes via arquivo CSV (delimitado por ; ou ,) com SIAPE, E-mail, Área, Cargo/Função e limites de ensino.',
+        auth: 'Admin Campus',
+        summary: 'Importa e persiste no MongoDB (coleção docentes_info) a relação completa de docentes via arquivo CSV (delimitado por ; ou ,) usando parser seguro com SIAPE, E-mail, Área, Cargo/Função e limites de ensino.',
         query: [],
-        headers: ['X-Campus-Id: <slug>', 'Content-Type: multipart/form-data ou application/json'],
+        headers: ['Authorization: Bearer <Firebase ID Token>', 'X-Campus-Id: <slug>', 'Content-Type: multipart/form-data ou application/json'],
         body: 'FormData { csvFile: <arquivo.csv> } OU JSON { csv: "Nome;SIAPE;..." }',
         response: {
             success: true,
@@ -449,10 +493,10 @@ const API_CATALOG = [
         category: 'Exportação MDX & FET',
         method: 'GET',
         path: '/api/docentes/info',
-        auth: 'Pública / Campus',
-        summary: 'Retorna a lista completa de docentes com seus dados cadastrais (função/cargo, e-mail, SIAPE, limites de ensino e campus).',
+        auth: 'Pública (básico) / Campus (completo)',
+        summary: 'Retorna a lista de docentes do campus. Sem token retorna apenas dados públicos (nome, área, função, e-mail); autenticado retorna também SIAPE, regime, situação e limites de ensino.',
         query: ['q=Alex (opcional)', 'area=Informática (opcional)'],
-        headers: ['X-Campus-Id: <slug> (opcional)'],
+        headers: ['Authorization: Bearer <token> (opcional)', 'X-Campus-Id: <slug>'],
         body: null,
         response: {
             campusId: 'assis-chateaubriand',
@@ -481,10 +525,10 @@ const API_CATALOG = [
         category: 'Exportação MDX & FET',
         method: 'GET',
         path: '/api/docentes/mdx/:nome',
-        auth: 'Pública / Campus',
+        auth: 'Pública (básico) / Campus (completo)',
         summary: 'Gera e retorna a estrutura MDX Docusaurus individual de um docente com cards de Atendimento ao Aluno, Informações (Cargo, E-mail) e Grid de aulas.',
         query: ['semestre=2026.1 (obrigatório)', 'format=raw (opcional para baixar texto puro)'],
-        headers: ['X-Campus-Id: <slug> (opcional)'],
+        headers: ['Authorization: Bearer <token> (opcional)', 'X-Campus-Id: <slug>'],
         body: null,
         response: {
             teacherName: 'Alex Miyamoto Mussi',
@@ -499,13 +543,12 @@ const API_CATALOG = [
         category: 'Exportação MDX & FET',
         method: 'GET / POST',
         path: '/api/gerar-mdx-memoria/:semestre',
-        auth: 'Campus (Membro) / Pública',
-        summary: 'Gera em memória e retorna um arquivo .zip contendo todos os arquivos .mdx (turmas, salas e docentes formatados para Docusaurus). Pode ser acionado via link direto GET ou POST.',
-        query: [],
-        headers: ['X-Campus-Id: <slug>'],
+        auth: 'Campus (Membro)',
+        summary: 'Gera em memória e retorna um arquivo .zip contendo todos os arquivos .mdx (turmas, salas e docentes formatados para Docusaurus), isolados por campus e com suporte a subpasta de versão (?versao=v1).',
+        query: ['versao=v1 (opcional; usa subpastaVersao do campus se omitido)'],
+        headers: ['Authorization: Bearer <Firebase ID Token>', 'X-Campus-Id: <slug>'],
         body: null,
-        response: 'Binary stream (application/zip) -> horarios_mdx_<campusId>_<semestre>_YYYY-MM-DD.zip',
-        testUrl: '/api/gerar-mdx-memoria/2026.1'
+        response: 'Binary stream (application/zip) -> horarios_mdx_<campusId>_<semestre>_YYYY-MM-DD.zip'
     },
     {
         category: 'Exportação MDX & FET',
@@ -550,6 +593,28 @@ const API_CATALOG = [
         headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
         body: null,
         response: 'XML file (application/xml)'
+    },
+    {
+        category: 'Exportação MDX & FET',
+        method: 'POST',
+        path: '/api/exportar/fet-aprimorado',
+        auth: 'Campus (Membro)',
+        summary: 'Recebe um arquivo .fet base (campo "fetFile") + semestre via multipart, injeta as regras ativas do campus e retorna o XML aprimorado imediatamente.',
+        query: [],
+        headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>', 'Content-Type: multipart/form-data'],
+        body: 'FormData { fetFile: <arquivo.fet>, semestre: "2026.1" }',
+        response: 'XML file (application/xml) -> fet_aprimorado_<campusId>_<semestre>.fet'
+    },
+    {
+        category: 'Exportação MDX & FET',
+        method: 'POST',
+        path: '/api/gerar-mdx',
+        auth: 'Admin Campus',
+        summary: 'Endpoint legado para scripts em disco. Retorna 501 quando a pasta scripts/ não está presente; prefira /api/gerar-mdx-memoria/:semestre.',
+        query: [],
+        headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
+        body: null,
+        response: { error: 'Scripts legados em disco não estão disponíveis neste ambiente. Utilize POST /api/gerar-mdx-memoria/:semestre.' }
     },
     {
         category: 'Exportação MDX & FET',

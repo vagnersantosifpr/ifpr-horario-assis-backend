@@ -58,15 +58,13 @@ function gerarDocenteMdx(teacherName, teacherAulas = [], docenteInfo = null) {
   });
 
   // Filtra atendimentos para o card de topo e aulas normais para a grade
-  const atendimentosAulas = (teacherAulas || []).filter((aula) => {
-    const subj = aula.disciplina || aula.Subject || '';
-    return subj.includes('Atendimento ao Aluno');
-  });
+  const isAtendimento = (aula) => {
+    const subj = (aula.disciplina || aula.Subject || '').toString().toLowerCase();
+    return subj.includes('atendimento ao aluno');
+  };
 
-  const aulasParaGrade = (teacherAulas || []).filter((aula) => {
-    const subj = aula.disciplina || aula.Subject || '';
-    return !subj.includes('Atendimento ao Aluno');
-  });
+  const atendimentosAulas = (teacherAulas || []).filter(isAtendimento);
+  const aulasParaGrade = (teacherAulas || []).filter((aula) => !isAtendimento(aula));
 
   aulasParaGrade.forEach((aula) => {
     const day = aula.dia || aula.Day;
@@ -166,8 +164,10 @@ function gerarDocenteMdx(teacherName, teacherAulas = [], docenteInfo = null) {
     time: STANDARD_TIME_SLOTS,
   };
 
+  const safeLabel = String(teacherName || '').replace(/'/g, "''");
+
   return `---
-sidebar_label: '${teacherName}'
+sidebar_label: '${safeLabel}'
 ---
 
 import { Grid } from "@site/src/components/Grid";
@@ -254,7 +254,12 @@ export const data = ${JSON.stringify(dataPayload, null, 2)}
  * @param {string} [campusId] Ex: "assis-chateaubriand"
  * @returns {Promise<Array<{ path: string, content: string }>>}
  */
-async function gerarMdxDocentes(db, semestre, campusId = 'assis-chateaubriand') {
+async function gerarMdxDocentes(db, semestre, campusId = 'assis-chateaubriand', options = {}) {
+  const isAssis = !campusId || campusId === 'assis-chateaubriand';
+  const baseFolder = options.subfolder
+    ? path.posix.join(String(options.subfolder).replace(/[^a-zA-Z0-9._-]/g, '_'), 'horarios_docente_mdx_mongo')
+    : 'horarios_docente_mdx_mongo';
+
   console.log(`[MDX Generator] Iniciando geração para DOCENTES (Semestre: ${semestre}, Campus: ${campusId})...`);
   const mdxFiles = [];
 
@@ -267,16 +272,19 @@ async function gerarMdxDocentes(db, semestre, campusId = 'assis-chateaubriand') 
         .replace(/[^a-z0-9]/g, '')
         .trim();
 
-    // 1. Carrega dados complementares da coleção 'docentes_info'
+    // 1. Carrega dados complementares da coleção 'docentes_info' isolada por campus
     const docentesInfoMap = new Map();
     try {
-      const infoDocs = await db.collection('docentes_info').find({
-        $or: [
-          { campusId },
-          { campus: new RegExp('assis', 'i') },
-          { campusId: { $exists: false } }
-        ]
-      }).toArray();
+      const infoFilter = isAssis
+        ? {
+            $or: [
+              { campusId: 'assis-chateaubriand' },
+              { campusId: { $exists: false } }
+            ]
+          }
+        : { campusId };
+
+      const infoDocs = await db.collection('docentes_info').find(infoFilter).toArray();
 
       infoDocs.forEach(d => {
         if (d.nome) docentesInfoMap.set(normalizeKey(d.nome), d);
@@ -287,10 +295,10 @@ async function gerarMdxDocentes(db, semestre, campusId = 'assis-chateaubriand') 
       console.warn('[MDX Generator] Aviso ao consultar docentes_info:', err.message);
     }
 
-    // 2. Filtro de horários e professores
-    const filtro = campusId
-      ? { semestre, $or: [{ campusId }, { campusId: { $exists: false } }] }
-      : { semestre };
+    // 2. Filtro de horários e professores isolado por campus
+    const filtro = isAssis
+      ? { semestre, $or: [{ campusId: 'assis-chateaubriand' }, { campusId: { $exists: false } }] }
+      : { semestre, campusId };
 
     const todosOsProfessores = await db.collection('professores').find(filtro).toArray();
     const todosOsHorarios = await db.collection('horarios').find(filtro).sort({
@@ -332,7 +340,7 @@ async function gerarMdxDocentes(db, semestre, campusId = 'assis-chateaubriand') 
       const fileName = `${slugifyName(teacherName)}.mdx`;
 
       mdxFiles.push({
-        path: path.join('horarios_docente_mdx_mongo', fileName),
+        path: path.posix.join(baseFolder, fileName),
         content: mdxContent
       });
     }

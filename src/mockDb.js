@@ -60,8 +60,15 @@ function matchQuery(doc, query) {
             if ('$lte' in condition) {
                 if (!(docVal <= condition['$lte'])) return false;
             }
+            if ('$exists' in condition) {
+                const exists = docVal !== undefined;
+                if (Boolean(condition['$exists']) !== exists) return false;
+            }
             if ('$regex' in condition) {
-                const regex = condition['$regex'] instanceof RegExp ? condition['$regex'] : new RegExp(condition['$regex']);
+                const flags = condition['$options'] || '';
+                const regex = condition['$regex'] instanceof RegExp
+                    ? condition['$regex']
+                    : new RegExp(condition['$regex'], flags);
                 if (!regex.test(String(docVal || ''))) return false;
             }
             continue;

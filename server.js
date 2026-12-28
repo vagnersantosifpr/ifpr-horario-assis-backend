@@ -25,9 +25,37 @@ const { gerarMdxDocentes, gerarDocenteMdx, slugifyName } = require('./mdx-genera
 
 const multer = require('multer');
 const xml2js = require('xml2js');
+const { parse: parseCsvSync } = require('csv-parse/sync');
 
 const storage = multer.memoryStorage();
-const upload = multer({ storage: storage });
+const upload = multer({
+    storage,
+    limits: { fileSize: 15 * 1024 * 1024 }
+});
+
+function escapeRegex(str) {
+    return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function sanitizeHttpUrl(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    try {
+        const parsed = new URL(raw.trim());
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+            return parsed.href.slice(0, 500);
+        }
+        return null;
+    } catch {
+        return null;
+    }
+}
+
+function sanitizeVersionFolder(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const cleaned = raw.trim().replace(/^\/+|\/+$/g, '');
+    if (!cleaned || cleaned.includes('..')) return '';
+    return cleaned.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 64);
+}
 
 const { buildConstraintsFromConfig } = require('./src/novobuilder.js');
 const { aprimorarConteudoFet } = require('./src/fet-enhancer/index.js');
@@ -137,19 +165,36 @@ const limiter = rateLimit({
 
 app.use(limiter);
 
-const allowedOrigins = [
+const envOrigins = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map(o => o.trim())
+    .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set([
     'https://permuta-horario-ifpr-assis.vercel.app',
     'http://localhost:3000',
     'http://localhost:5173',
-];
+    ...envOrigins
+]));
 
 const corsOptions = {
     origin: function (origin, callback) {
-        if (!origin || process.env.NODE_ENV === 'development' || allowedOrigins.includes(origin) || origin.endsWith('.run.app')) {
-            callback(null, true);
-        } else {
-            callback(null, true);
+        if (!origin) {
+            return callback(null, true);
         }
+        const isDev = process.env.NODE_ENV === 'development';
+        const isAllowedList = allowedOrigins.includes(origin);
+        let isRunApp = false;
+        try {
+            const parsed = new URL(origin);
+            isRunApp = parsed.protocol === 'https:' && parsed.hostname.endsWith('.run.app');
+        } catch {
+            isRunApp = false;
+        }
+        if (isDev || isAllowedList || isRunApp) {
+            return callback(null, true);
+        }
+        return callback(null, false);
     },
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Campus-Id', 'X-User-Email'],
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -166,43 +211,59 @@ function parseDocentesCsv(csvString, campusId = ASSIS_CAMPUS_ID) {
     if (!csvString || typeof csvString !== 'string') return [];
 
     const cleanStr = csvString.replace(/^\uFEFF/, '').trim();
-    const lines = cleanStr.split(/\r?\n/).filter(line => line.trim().length > 0);
-    if (lines.length <= 1) return [];
+    if (!cleanStr) return [];
 
-    const headerLine = lines[0];
-    const separator = headerLine.includes(';') ? ';' : ',';
-    const headers = headerLine.split(separator).map(h => h.trim().replace(/^["']|["']$/g, ''));
+    const firstLine = cleanStr.split(/\r?\n/, 1)[0] || '';
+    const delimiter = firstLine.includes(';') ? ';' : ',';
+
+    let records = [];
+    try {
+        records = parseCsvSync(cleanStr, {
+            columns: true,
+            delimiter,
+            skip_empty_lines: true,
+            trim: true,
+            bom: true,
+            relax_column_count: true
+        });
+    } catch (err) {
+        console.warn('[parseDocentesCsv] Falha ao analisar CSV:', err.message);
+        return [];
+    }
+
+    const toSafeNumber = (val) => {
+        const n = Number(String(val ?? '').replace(',', '.').trim());
+        return Number.isFinite(n) && n >= 0 ? n : 0;
+    };
+
+    const pick = (row, keys) => {
+        for (const k of keys) {
+            if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
+                return String(row[k]).trim();
+            }
+        }
+        return '';
+    };
 
     const results = [];
-    for (let i = 1; i < lines.length; i++) {
-        const rawLine = lines[i].trim();
-        if (!rawLine) continue;
-
-        const cols = rawLine.split(separator).map(c => c.trim().replace(/^["']|["']$/g, ''));
-        if (cols.length === 0 || !cols[0]) continue;
-
-        const row = {};
-        headers.forEach((h, idx) => {
-            row[h] = cols[idx] !== undefined ? cols[idx] : '';
-        });
-
-        const nome = row['Nome'] || row['nome'] || cols[0] || '';
+    for (const row of records) {
+        const nome = pick(row, ['Nome', 'nome', 'Teacher', 'teacher']).slice(0, 200);
         if (!nome) continue;
 
         results.push({
             nome,
             Teacher: nome,
-            siape: row['SIAPE'] || row['siape'] || (cols[1] || ''),
-            email: row['E-mail'] || row['Email'] || row['email'] || (cols[2] || ''),
-            area: row['Área'] || row['Area'] || row['area'] || (cols[3] || ''),
-            macroarea: row['Macroárea'] || row['Macroarea'] || row['macroarea'] || (cols[4] || ''),
-            regime: row['Regime'] || row['regime'] || (cols[5] || ''),
-            situacao: row['Situação'] || row['Situacao'] || row['situacao'] || (cols[6] || ''),
-            funcao: row['Função (FG/CD)'] || row['Função'] || row['funcao'] || (cols[7] || 'Nenhuma'),
-            limiteMinimo: Number(row['Limite Mínimo (h/a)'] || cols[8]) || 0,
-            limiteMaximo: Number(row['Limite Máximo (h/a)'] || cols[9]) || 0,
-            metaCH: Number(row['Meta CH (h/a)'] || cols[10]) || 0,
-            campus: row['Campus'] || row['campus'] || 'Assis',
+            siape: pick(row, ['SIAPE', 'siape']).slice(0, 32),
+            email: pick(row, ['E-mail', 'Email', 'email']).toLowerCase().slice(0, 200),
+            area: pick(row, ['Área', 'Area', 'area']).slice(0, 120),
+            macroarea: pick(row, ['Macroárea', 'Macroarea', 'macroarea']).slice(0, 120),
+            regime: pick(row, ['Regime', 'regime']).slice(0, 32),
+            situacao: pick(row, ['Situação', 'Situacao', 'situacao']).slice(0, 60),
+            funcao: pick(row, ['Função (FG/CD)', 'Função', 'Funcao', 'funcao']).slice(0, 160) || 'Nenhuma',
+            limiteMinimo: toSafeNumber(pick(row, ['Limite Mínimo (h/a)', 'limiteMinimo'])),
+            limiteMaximo: toSafeNumber(pick(row, ['Limite Máximo (h/a)', 'limiteMaximo'])),
+            metaCH: toSafeNumber(pick(row, ['Meta CH (h/a)', 'metaCH'])),
+            campus: pick(row, ['Campus', 'campus']).slice(0, 100) || 'Assis',
             campusId: campusId || ASSIS_CAMPUS_ID,
             updatedAt: new Date()
         });
@@ -450,7 +511,10 @@ app.post('/api/campi', requireIfprAuth, async (req, res) => {
         turnos,
         horariosGrade,
         turmasIniciais,
-        publico
+        publico,
+        repositorio,
+        versaoHorario,
+        subpastaVersao
     } = req.body;
 
     try {
@@ -472,6 +536,8 @@ app.post('/api/campi', requireIfprAuth, async (req, res) => {
             return res.status(409).json({ error: 'Já existe um campus cadastrado com este slug.' });
         }
 
+        const versaoClean = sanitizeVersionFolder(versaoHorario || subpastaVersao || semestreInicial || '');
+
         const newCampus = {
             slug: slugNormalized,
             nome: nome.toString().trim(),
@@ -484,6 +550,9 @@ app.post('/api/campi', requireIfprAuth, async (req, res) => {
             horariosGrade: horariosGrade || { diurno: [], noturno: [] },
             semestres: semestreInicial ? [semestreInicial] : [],
             semestreAtivo: semestreInicial || '',
+            repositorio: typeof repositorio === 'string' ? repositorio.trim().slice(0, 300) : '',
+            versaoHorario: versaoClean,
+            subpastaVersao: versaoClean,
             publico: Boolean(publico),
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -525,19 +594,28 @@ app.post('/api/campi', requireIfprAuth, async (req, res) => {
     }
 });
 
-app.put('/api/campi/meu-campus', requireIfprAuth, requireCampusAccess, async (req, res) => {
+app.put('/api/campi/meu-campus', requireIfprAuth, requireCampusAccess, requireCampusAdmin, async (req, res) => {
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
     const campusId = req.campusId;
-    const { nome, sigla, cidade, turnos, horariosGrade, publico, semestreAtivo } = req.body;
+    const { nome, sigla, cidade, turnos, horariosGrade, publico, semestreAtivo, repositorio, versaoHorario, subpastaVersao } = req.body;
 
     try {
         const updateFields = { updatedAt: new Date() };
-        if (nome !== undefined) updateFields.nome = nome.toString().trim();
-        if (sigla !== undefined) updateFields.sigla = sigla.toString().toUpperCase().trim();
-        if (cidade !== undefined) updateFields.cidade = cidade.toString().trim();
+        if (nome !== undefined) updateFields.nome = nome.toString().trim().slice(0, 200);
+        if (sigla !== undefined) updateFields.sigla = sigla.toString().toUpperCase().trim().slice(0, 30);
+        if (cidade !== undefined) updateFields.cidade = cidade.toString().trim().slice(0, 120);
         if (Array.isArray(turnos)) updateFields.turnos = turnos;
         if (horariosGrade !== undefined) updateFields.horariosGrade = horariosGrade;
-        if (semestreAtivo !== undefined) updateFields.semestreAtivo = semestreAtivo;
+        if (semestreAtivo !== undefined) updateFields.semestreAtivo = String(semestreAtivo).trim().slice(0, 40);
+        if (repositorio !== undefined) {
+            updateFields.repositorio = typeof repositorio === 'string' ? repositorio.trim().slice(0, 300) : '';
+        }
+        if (versaoHorario !== undefined || subpastaVersao !== undefined) {
+            const rawVer = versaoHorario !== undefined ? versaoHorario : subpastaVersao;
+            const versaoClean = sanitizeVersionFolder(String(rawVer || ''));
+            updateFields.versaoHorario = versaoClean;
+            updateFields.subpastaVersao = versaoClean;
+        }
 
         if (campusId === ASSIS_CAMPUS_ID) {
             updateFields.publico = false;
@@ -1727,10 +1805,11 @@ app.get('/api/horarios/professor/:nome', requireCampusReadAccess, async (req, re
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
 
     try {
-        const nomeProfessor = decodeURIComponent(req.params.nome);
+        const nomeProfessor = decodeURIComponent(req.params.nome).trim();
+        const escapedNome = escapeRegex(nomeProfessor);
 
         const pipeline = [
-            { $match: { campusId, 'Teachers': { $regex: nomeProfessor, $options: 'i' }, semestre } },
+            { $match: { campusId, 'Teachers': { $regex: escapedNome, $options: 'i' }, semestre: String(semestre) } },
             {
                 $lookup: {
                     from: 'atividades',
@@ -1787,73 +1866,134 @@ app.get('/api/horarios/professor/:nome', requireCampusReadAccess, async (req, re
 // GESTÃO CADASTRAL E IMPORTAÇÃO DE DOCENTES (CSV / MONGODB)
 // =========================================================================
 
-app.post('/api/docentes/importar-csv', upload.single('csvFile'), async (req, res) => {
-    if (!db) return res.status(503).json({ error: 'Serviço de banco de dados indisponível.' });
-    try {
-        const campusId = (req.headers['x-campus-id'] || req.query.campusId || req.body?.campusId || ASSIS_CAMPUS_ID).toString().trim().toLowerCase();
-        let csvText = '';
-        if (req.file && req.file.buffer) {
-            csvText = req.file.buffer.toString('utf-8');
-        } else if (req.body && (req.body.csv || req.body.csvData || typeof req.body === 'string')) {
-            csvText = req.body.csv || req.body.csvData || req.body;
-        }
+app.post(
+    '/api/docentes/importar-csv',
+    requireIfprAuth,
+    requireCampusAccess,
+    requireCampusAdmin,
+    upload.single('csvFile'),
+    async (req, res) => {
+        if (!db) return res.status(503).json({ error: 'Serviço de banco de dados indisponível.' });
+        try {
+            const campusId = req.campusId;
+            let csvText = '';
 
-        let docentes = [];
-        if (Array.isArray(req.body?.docentes)) {
-            docentes = req.body.docentes.map(d => ({ ...d, campusId, updatedAt: new Date() }));
-        } else if (csvText) {
-            docentes = parseDocentesCsv(csvText, campusId);
-        }
+            if (req.file && req.file.buffer) {
+                const lowerName = (req.file.originalname || '').toLowerCase();
+                const isCsvExt = lowerName.endsWith('.csv') || lowerName.endsWith('.txt');
+                const isTextMime = !req.file.mimetype || req.file.mimetype.includes('csv') || req.file.mimetype.startsWith('text/');
+                if (!isCsvExt && !isTextMime) {
+                    return res.status(400).json({ error: 'Formato inválido. Envie um arquivo .csv.' });
+                }
+                csvText = req.file.buffer.toString('utf-8');
+            } else if (req.body && (typeof req.body.csv === 'string' || typeof req.body.csvData === 'string')) {
+                csvText = req.body.csv || req.body.csvData;
+            }
 
-        if (docentes.length === 0) {
-            return res.status(400).json({
-                error: 'Nenhum registro de docente válido foi extraído. Envie um arquivo CSV (campo: csvFile) ou JSON com campo csv ou docentes.'
+            let docentes = [];
+            if (Array.isArray(req.body?.docentes)) {
+                docentes = req.body.docentes
+                    .filter(d => d && typeof d === 'object' && typeof d.nome === 'string' && d.nome.trim())
+                    .slice(0, 1000)
+                    .map(d => ({
+                        nome: d.nome.trim().slice(0, 200),
+                        Teacher: d.nome.trim().slice(0, 200),
+                        siape: String(d.siape || '').trim().slice(0, 32),
+                        email: String(d.email || '').trim().toLowerCase().slice(0, 200),
+                        area: String(d.area || '').trim().slice(0, 120),
+                        macroarea: String(d.macroarea || '').trim().slice(0, 120),
+                        regime: String(d.regime || '').trim().slice(0, 32),
+                        situacao: String(d.situacao || '').trim().slice(0, 60),
+                        funcao: String(d.funcao || 'Nenhuma').trim().slice(0, 160),
+                        limiteMinimo: Number.isFinite(Number(d.limiteMinimo)) ? Math.max(0, Number(d.limiteMinimo)) : 0,
+                        limiteMaximo: Number.isFinite(Number(d.limiteMaximo)) ? Math.max(0, Number(d.limiteMaximo)) : 0,
+                        metaCH: Number.isFinite(Number(d.metaCH)) ? Math.max(0, Number(d.metaCH)) : 0,
+                        campus: String(d.campus || req.campus?.nome || campusId).trim().slice(0, 100),
+                        campusId,
+                        updatedAt: new Date()
+                    }));
+            } else if (csvText) {
+                docentes = parseDocentesCsv(csvText, campusId);
+            }
+
+            if (docentes.length === 0) {
+                return res.status(400).json({
+                    error: 'Nenhum registro de docente válido foi extraído. Envie um arquivo CSV (campo: csvFile) ou JSON com campo csv ou docentes.'
+                });
+            }
+
+            let totalUpserted = 0;
+            for (const doc of docentes) {
+                const filter = doc.siape
+                    ? { campusId, siape: doc.siape }
+                    : { campusId, nome: doc.nome };
+                await db.collection('docentes_info').updateOne(filter, { $set: doc }, { upsert: true });
+                totalUpserted++;
+            }
+
+            await db.collection('logs_alteracoes').insertOne({
+                timestamp: new Date(),
+                usuario: req.authUser.email,
+                campusId,
+                semestre: 'Sistema',
+                turma: 'Docentes',
+                resumoAlteracoes: [`Importação CSV concluída: ${totalUpserted} docentes atualizados.`]
             });
-        }
 
-        let totalUpserted = 0;
-        for (const doc of docentes) {
-            const filter = doc.siape
-                ? { campusId, siape: doc.siape }
-                : { campusId, nome: doc.nome };
-            await db.collection('docentes_info').updateOne(filter, { $set: doc }, { upsert: true });
-            totalUpserted++;
+            res.status(200).json({
+                success: true,
+                message: `${totalUpserted} docentes importados/atualizados com sucesso no banco de dados.`,
+                total: totalUpserted,
+                campusId
+            });
+        } catch (error) {
+            console.error('[POST /api/docentes/importar-csv] Erro:', error);
+            res.status(500).json({ error: 'Erro interno ao importar CSV de docentes.' });
         }
-
-        res.status(200).json({
-            success: true,
-            message: `${totalUpserted} docentes importados/atualizados com sucesso no banco de dados.`,
-            total: totalUpserted,
-            campusId,
-            docentes
-        });
-    } catch (error) {
-        console.error('[POST /api/docentes/importar-csv] Erro:', error);
-        res.status(500).json({ error: 'Erro interno ao importar CSV de docentes.' });
     }
-});
+);
 
 app.get('/api/docentes/info', requireCampusReadAccess, async (req, res) => {
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
     try {
-        const campusId = req.campusId || ASSIS_CAMPUS_ID;
-        const { q, area } = req.query;
-        const query = {
-            $or: [
-                { campusId },
-                { campus: new RegExp('assis', 'i') },
-                { campusId: { $exists: false } }
-            ]
-        };
+        const campusId = req.campusId;
+        const isAssis = campusId === ASSIS_CAMPUS_ID;
+        const isAuthenticated = Boolean(req.authUser);
+
+        const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+        const area = typeof req.query.area === 'string' ? req.query.area.trim() : '';
+
+        const conditions = [
+            isAssis
+                ? { $or: [{ campusId: ASSIS_CAMPUS_ID }, { campusId: { $exists: false } }] }
+                : { campusId }
+        ];
 
         if (q) {
-            query.nome = new RegExp(q.toString().trim(), 'i');
+            conditions.push({ nome: { $regex: escapeRegex(q), $options: 'i' } });
         }
         if (area) {
-            query.area = new RegExp(area.toString().trim(), 'i');
+            conditions.push({ area: { $regex: escapeRegex(area), $options: 'i' } });
         }
 
-        const docentes = await db.collection('docentes_info').find(query).sort({ nome: 1 }).toArray();
+        const query = conditions.length === 1 ? conditions[0] : { $and: conditions };
+
+        const projection = isAuthenticated
+            ? undefined
+            : {
+                _id: 0,
+                nome: 1,
+                area: 1,
+                macroarea: 1,
+                funcao: 1,
+                email: 1,
+                campus: 1,
+                campusId: 1
+            };
+
+        const cursor = db.collection('docentes_info').find(query, projection ? { projection } : {});
+        const docentes = await cursor.sort({ nome: 1 }).toArray();
+
         res.status(200).json({
             campusId,
             total: docentes.length,
@@ -1866,27 +2006,54 @@ app.get('/api/docentes/info', requireCampusReadAccess, async (req, res) => {
 });
 
 app.get('/api/docentes/mdx/:nome', requireCampusReadAccess, async (req, res) => {
-    const { semestre } = req.query;
-    const campusId = req.campusId || ASSIS_CAMPUS_ID;
+    const rawSemestre = req.query.semestre;
+    const semestre = typeof rawSemestre === 'string' ? rawSemestre.trim() : '';
+    const campusId = req.campusId;
+    const isAssis = campusId === ASSIS_CAMPUS_ID;
+    const isAuthenticated = Boolean(req.authUser);
+
     if (!semestre) return res.status(400).json({ error: 'Parâmetro semestre é obrigatório.' });
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
 
     try {
-        const nomeProfessor = decodeURIComponent(req.params.nome);
-        const filtro = campusId
-            ? { semestre, 'Teachers': { $regex: nomeProfessor, $options: 'i' }, $or: [{ campusId }, { campusId: { $exists: false } }] }
-            : { semestre, 'Teachers': { $regex: nomeProfessor, $options: 'i' } };
+        const nomeProfessor = decodeURIComponent(req.params.nome).trim();
+        const escapedNome = escapeRegex(nomeProfessor);
 
-        const aulasDoProfessor = await db.collection('horarios').find(filtro).sort({ Subject: 1, Hour: 1 }).toArray();
+        const scopeFilter = isAssis
+            ? { $or: [{ campusId: ASSIS_CAMPUS_ID }, { campusId: { $exists: false } }] }
+            : { campusId };
 
-        const docenteInfo = await db.collection('docentes_info').findOne({
-            $or: [
-                { campusId, nome: { $regex: nomeProfessor, $options: 'i' } },
-                { nome: { $regex: nomeProfessor, $options: 'i' } }
+        const horarioFilter = {
+            $and: [
+                { semestre },
+                { 'Teachers': { $regex: escapedNome, $options: 'i' } },
+                scopeFilter
             ]
-        });
+        };
 
-        const mdx = gerarDocenteMdx(nomeProfessor, aulasDoProfessor, docenteInfo);
+        const aulasDoProfessor = await db.collection('horarios').find(horarioFilter).sort({ Subject: 1, Hour: 1 }).toArray();
+
+        const infoFilter = {
+            $and: [
+                { nome: { $regex: escapedNome, $options: 'i' } },
+                scopeFilter
+            ]
+        };
+
+        const docenteInfoRaw = await db.collection('docentes_info').findOne(infoFilter);
+        const docenteInfoPublic = docenteInfoRaw
+            ? {
+                nome: docenteInfoRaw.nome,
+                area: docenteInfoRaw.area,
+                macroarea: docenteInfoRaw.macroarea,
+                funcao: docenteInfoRaw.funcao,
+                email: docenteInfoRaw.email,
+                campus: docenteInfoRaw.campus,
+                campusId: docenteInfoRaw.campusId
+            }
+            : null;
+
+        const mdx = gerarDocenteMdx(nomeProfessor, aulasDoProfessor, docenteInfoRaw);
         const fileName = `${slugifyName(nomeProfessor)}.mdx`;
 
         if (req.query.format === 'raw') {
@@ -1898,7 +2065,7 @@ app.get('/api/docentes/mdx/:nome', requireCampusReadAccess, async (req, res) => 
             teacherName: nomeProfessor,
             fileName,
             aulasEncontradas: aulasDoProfessor.length,
-            docenteInfo,
+            docenteInfo: isAuthenticated ? docenteInfoRaw : docenteInfoPublic,
             mdx
         });
     } catch (error) {
@@ -1914,12 +2081,18 @@ app.get('/api/docentes/mdx/:nome', requireCampusReadAccess, async (req, res) => 
 async function handleGerarMdxMemoria(req, res) {
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
 
-    const { semestre } = req.params;
-    const campusId = req.campusId || (req.headers['x-campus-id'] || req.query.campusId || ASSIS_CAMPUS_ID).toString().trim().toLowerCase();
-    if (!semestre) return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
+    const semestre = String(req.params.semestre || '').trim();
+    const campusId = req.campusId;
+    if (!semestre || semestre.includes('..') || semestre.includes('/')) {
+        return res.status(400).json({ error: 'Parâmetro de semestre inválido ou ausente.' });
+    }
+
+    const versaoParam = (req.body?.versao || req.body?.subpasta || req.query.versao || req.query.subpasta || req.campus?.subpastaVersao || '').toString();
+    const subfolder = sanitizeVersionFolder(versaoParam);
 
     try {
-        const zipFileName = `horarios_mdx_${campusId}_${semestre}_${new Date().toISOString().split('T')[0]}.zip`;
+        const safeSem = semestre.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const zipFileName = `horarios_mdx_${campusId}_${safeSem}_${new Date().toISOString().split('T')[0]}.zip`;
         res.attachment(zipFileName);
         res.setHeader('Content-Type', 'application/zip');
 
@@ -1931,10 +2104,20 @@ async function handleGerarMdxMemoria(req, res) {
         const [turmasFiles, salasFiles, docentesFiles] = await Promise.all([
             gerarMdxTurmas(db, semestre, campusId),
             gerarMdxSalas(db, semestre, campusId),
-            gerarMdxDocentes(db, semestre, campusId)
+            gerarMdxDocentes(db, semestre, campusId, { subfolder })
         ]);
 
-        const allFiles = [...turmasFiles, ...salasFiles, ...docentesFiles];
+        const normalizePath = (p) => {
+            const posixPath = String(p || '').replace(/\\/g, '/').replace(/^\/+/, '');
+            if (!subfolder || posixPath.startsWith(subfolder + '/')) return posixPath;
+            return path.posix.join(subfolder, posixPath);
+        };
+
+        const allFiles = [
+            ...turmasFiles.map(f => ({ ...f, path: normalizePath(f.path) })),
+            ...salasFiles.map(f => ({ ...f, path: normalizePath(f.path) })),
+            ...docentesFiles
+        ];
         for (const file of allFiles) {
             archive.append(file.content, { name: file.path });
         }
@@ -1948,10 +2131,17 @@ async function handleGerarMdxMemoria(req, res) {
     }
 }
 
-app.post('/api/gerar-mdx-memoria/:semestre', requireCampusReadAccess, handleGerarMdxMemoria);
-app.get('/api/gerar-mdx-memoria/:semestre', requireCampusReadAccess, handleGerarMdxMemoria);
+app.post('/api/gerar-mdx-memoria/:semestre', requireIfprAuth, requireCampusAccess, handleGerarMdxMemoria);
+app.get('/api/gerar-mdx-memoria/:semestre', requireIfprAuth, requireCampusAccess, handleGerarMdxMemoria);
 
-app.post('/api/gerar-mdx', requireIfprAuth, requireCampusAccess, async (req, res) => {
+app.post('/api/gerar-mdx', requireIfprAuth, requireCampusAccess, requireCampusAdmin, async (req, res) => {
+    const scriptsDir = path.join(__dirname, 'scripts');
+    if (!fs.existsSync(scriptsDir)) {
+        return res.status(501).json({
+            error: 'Scripts legados em disco não estão disponíveis neste ambiente. Utilize POST /api/gerar-mdx-memoria/:semestre.'
+        });
+    }
+
     const scriptTurmas = 'node scripts/gerador_class_mdx_from_mongo.js';
     const scriptSalas = 'node scripts/gerador_room_mdx_from_mongo.js';
     const scriptDocentes = 'node scripts/gerador_teacher_mdx_from_mongo.js';
@@ -1959,15 +2149,15 @@ app.post('/api/gerar-mdx', requireIfprAuth, requireCampusAccess, async (req, res
     try {
         res.status(202).json({ message: "Processo de geração MDX iniciado." });
 
-        const { stdout: outTurmas, stderr: errTurmas } = await execPromise(scriptTurmas, { cwd: './scripts' });
+        const { stdout: outTurmas, stderr: errTurmas } = await execPromise(scriptTurmas, { cwd: scriptsDir });
         if (errTurmas) throw new Error(`Erro ao gerar MDX de turmas: ${errTurmas}`);
         console.log(outTurmas);
 
-        const { stdout: outSalas, stderr: errSalas } = await execPromise(scriptSalas, { cwd: './scripts' });
+        const { stdout: outSalas, stderr: errSalas } = await execPromise(scriptSalas, { cwd: scriptsDir });
         if (errSalas) throw new Error(`Erro ao gerar MDX de salas: ${errSalas}`);
         console.log(outSalas);
 
-        const { stdout: outDocentes, stderr: errDocentes } = await execPromise(scriptDocentes, { cwd: './scripts' });
+        const { stdout: outDocentes, stderr: errDocentes } = await execPromise(scriptDocentes, { cwd: scriptsDir });
         if (errDocentes) throw new Error(`Erro ao gerar MDX de docentes: ${errDocentes}`);
         console.log(outDocentes);
     } catch (error) {
@@ -2408,7 +2598,7 @@ app.post('/api/acessos', async (req, res) => {
         }
 
         const nome = String(tokenUser?.name || body.nome || body.name || email.split('@')[0]).trim().slice(0, 150);
-        const fotoUrl = tokenUser?.picture || (typeof body.fotoUrl === 'string' ? body.fotoUrl.slice(0, 500) : null) || null;
+        const fotoUrl = sanitizeHttpUrl(tokenUser?.picture) || sanitizeHttpUrl(body.fotoUrl) || null;
 
         // Identificação e validação do campus
         const rawCampusId = (req.headers['x-campus-id'] || req.query.campusId || body.campusId || '').toString().trim().toLowerCase();

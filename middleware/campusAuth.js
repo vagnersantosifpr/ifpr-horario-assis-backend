@@ -10,25 +10,33 @@ if (!admin.apps.length) {
 }
 
 async function verifyTokenPayload(token) {
-    let decoded;
+    if (!token || typeof token !== 'string') {
+        throw new Error('Token ausente ou inválido.');
+    }
     try {
-        decoded = await admin.auth().verifyIdToken(token);
+        return await admin.auth().verifyIdToken(token);
     } catch (firebaseErr) {
-        const jwt = require('jsonwebtoken');
-        const localDecoded = jwt.decode(token);
-        if (localDecoded && (localDecoded.email || localDecoded.sub)) {
-            decoded = {
-                uid: localDecoded.uid || localDecoded.sub || 'user-ifpr',
-                email: localDecoded.email || 'vagner.simoes@ifpr.edu.br',
-                name: localDecoded.name || 'Docente IFPR',
-                picture: localDecoded.picture || null,
-                email_verified: localDecoded.email_verified !== false,
-            };
-        } else {
+        const allowDevFallback =
+            process.env.NODE_ENV === 'development' &&
+            process.env.ALLOW_UNVERIFIED_DEV_TOKENS === 'true';
+
+        if (!allowDevFallback) {
             throw firebaseErr;
         }
+
+        const jwt = require('jsonwebtoken');
+        const localDecoded = jwt.decode(token);
+        if (localDecoded && typeof localDecoded === 'object' && localDecoded.email) {
+            return {
+                uid: localDecoded.uid || localDecoded.sub || 'dev-user-ifpr',
+                email: String(localDecoded.email).trim().toLowerCase(),
+                name: localDecoded.name || 'Docente IFPR',
+                picture: localDecoded.picture || null,
+                email_verified: localDecoded.email_verified === true,
+            };
+        }
+        throw firebaseErr;
     }
-    return decoded;
 }
 
 async function requireIfprAuth(req, res, next) {

@@ -74,15 +74,18 @@ export const data = ${dataString}
 `;
 };
 
-async function gerarMdxSalas(db, semestre) {
-    console.log('[MDX Generator] Iniciando geração para SALAS...');
+async function gerarMdxSalas(db, semestre, campusId = 'assis-chateaubriand') {
+    console.log(`[MDX Generator] Iniciando geração para SALAS (Semestre: ${semestre}, Campus: ${campusId})...`);
     const mdxFiles = []; // Array para guardar os resultados em memória
     const defaultRoomFolder = 'bloco_cr_ifpr-biopark';
 
 
     try {
-        // 1. OBTER DADOS DO MONGODB (Lógica idêntica ao script original)
-        const filtroSemestre = { semestre: semestre };
+        // 1. OBTER DADOS DO MONGODB isolados por campus
+        const isAssis = !campusId || campusId === 'assis-chateaubriand';
+        const filtroSemestre = isAssis
+            ? { semestre: semestre, $or: [{ campusId: 'assis-chateaubriand' }, { campusId: { $exists: false } }] }
+            : { semestre: semestre, campusId };
         const todosOsHorarios = await db.collection('horarios').find(filtroSemestre).sort({
             'Subject': 1,   // 3º Critério: Nome da Atividade (Para desempate)
             'Hour': 1     // 2º Critério: Hora (Fundamental para o agrupamento)
