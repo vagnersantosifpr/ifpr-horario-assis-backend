@@ -538,7 +538,7 @@ const API_CATALOG = [
         method: 'GET',
         path: '/api/docentes/mdx/:nome',
         auth: 'Pública (básico) / Campus (completo)',
-        summary: 'Gera e retorna a estrutura MDX Docusaurus individual de um docente com cards de Atendimento ao Aluno, Informações (Cargo, E-mail) e Grid de aulas.',
+        summary: 'Gera e retorna a estrutura MDX Docusaurus individual de um docente com cards de Atendimento ao Aluno, Informações (Cargo, Área, Macroárea, E-mail) e Grid de aulas.',
         query: ['semestre=2026.1 (obrigatório)', 'format=raw (opcional para baixar texto puro)'],
         headers: ['Authorization: Bearer <token> (opcional)', 'X-Campus-Id: <slug>'],
         body: null,
@@ -546,7 +546,7 @@ const API_CATALOG = [
             teacherName: 'Alex Miyamoto Mussi',
             fileName: 'alex_miyamoto_mussi.mdx',
             aulasEncontradas: 8,
-            docenteInfo: { funcao: 'Coordenador de Curso', email: 'alex.mussi@ifpr.edu.br' },
+            docenteInfo: { funcao: 'Coordenador de Curso', area: 'Elétrica', macroarea: 'Engenharia', email: 'alex.mussi@ifpr.edu.br' },
             mdx: '---\nsidebar_label: \'Alex Miyamoto Mussi\'\n---\n...'
         },
         testUrl: '/api/docentes/mdx/Alex%20Miyamoto%20Mussi?semestre=2026.1'

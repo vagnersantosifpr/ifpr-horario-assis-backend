@@ -193,8 +193,8 @@ export async function apiFetch<T = any>(
 | --- | --- | --- | --- | --- |
 | `POST` | `/api/docentes/importar-csv` | Admin Campus | `FormData { csvFile }` (`.csv` delimitado por `;` ou `,`) **ou** JSON `{ csv: "Nome;SIAPE;..." }` **ou** JSON `{ docentes: [...] }` | `{ success: true, message, total, campusId }`. Escopo travado em `req.campusId`. |
 | `GET` | `/api/docentes/info` | Pública (básico) / Campus (completo) | Query: `q?`, `area?` | `{ campusId, total, docentes }`. **Sem token:** omite `siape`, `regime`, `situacao`, `limiteMinimo`, `limiteMaximo` e `metaCH`. |
-| `GET` | `/api/docentes/mdx/:nome` | Pública (básico) / Campus (completo) | Query: `semestre` (obrig.), `format=raw` (opcional) | JSON com `{ teacherName, fileName, aulasEncontradas, docenteInfo, mdx }` ou Markdown puro se `format=raw`. |
-| `POST` | `/api/gerar-mdx-memoria/:semestre` | Campus (Membro) | Query/Body: `versao?` ou `subpasta?` (fallback: `campus.subpastaVersao`) | Stream binário `application/zip` com pastas `professor/`, `sala/` e `turma/` (`.mdx` isolados por campus). |
+| `GET` | `/api/docentes/mdx/:nome` | Pública (básico) / Campus (completo) | Query: `semestre` (obrig.), `format=raw` (opcional) | JSON com `{ teacherName, fileName, aulasEncontradas, docenteInfo, mdx }` (inclui `area` e `macroarea` em `teacherInfo`) ou Markdown puro se `format=raw`. |
+| `POST` | `/api/gerar-mdx-memoria/:semestre` | Campus (Membro) | Query/Body: `versao?` ou `subpasta?` (fallback: `campus.subpastaVersao`) | Stream binário `application/zip` com pastas `professor/`, `sala/` e `turma/` (`.mdx` isolados por campus, com `area` e `macroarea` no `teacherInfo`). |
 | `GET` | `/api/gerar-mdx-memoria/:semestre` | Campus (Membro) | Query: `versao?` ou `subpasta?` | Mesmo ZIP acima (pastas `professor/`, `sala/` e `turma/`; use `fetch` com `Authorization` header + `Blob` download). |
 | `POST` | `/api/gerar-mdx` | Admin Campus | — | Rota legada (`501` quando `scripts/` não existe no container). |
 

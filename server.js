@@ -2053,7 +2053,13 @@ app.get('/api/docentes/mdx/:nome', requireCampusReadAccess, async (req, res) => 
             ]
         };
 
-        const docenteInfoRaw = await db.collection('docentes_info').findOne(infoFilter);
+        let docenteInfoRaw = await db.collection('docentes_info').findOne(infoFilter);
+        if (!docenteInfoRaw) {
+            const norm = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+            const targetKey = norm(nomeProfessor);
+            const allCampusDocs = await db.collection('docentes_info').find(scopeFilter).toArray();
+            docenteInfoRaw = allCampusDocs.find(d => norm(d.nome || d.Teacher) === targetKey) || null;
+        }
         const docenteInfoPublic = docenteInfoRaw
             ? {
                 nome: docenteInfoRaw.nome,

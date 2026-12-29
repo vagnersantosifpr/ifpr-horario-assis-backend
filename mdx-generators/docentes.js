@@ -135,6 +135,8 @@ function gerarDocenteMdx(teacherName, teacherAulas = [], docenteInfo = null) {
       ? docenteInfo.funcao
       : (docenteInfo?.role || 'Professor(a)');
   const notes = docenteInfo?.email || docenteInfo?.notes || '';
+  const area = docenteInfo?.area || '';
+  const macroarea = docenteInfo?.macroarea || docenteInfo?.macroArea || '';
 
   // Determina atendimentos ao aluno (aulas marcadas como atendimento ou objeto cadastrado)
   let atendimentos = [];
@@ -160,6 +162,8 @@ function gerarDocenteMdx(teacherName, teacherAulas = [], docenteInfo = null) {
     teacherInfo: {
       role,
       notes,
+      area,
+      macroarea,
     },
     time: STANDARD_TIME_SLOTS,
   };
@@ -230,6 +234,8 @@ export const data = ${JSON.stringify(dataPayload, null, 2)}
     </div>
     <div style={{ fontSize: '0.9rem', color: '#4a5568' }}>
       <p><strong>Cargo:</strong> {data.teacherInfo?.role || "Professor"}</p>
+      {data.teacherInfo?.area && <p><strong>Área:</strong> {data.teacherInfo.area}</p>}
+      {data.teacherInfo?.macroarea && <p><strong>Macroárea:</strong> {data.teacherInfo.macroarea}</p>}
       {data.teacherInfo?.notes && <p><strong>Obs:</strong> {data.teacherInfo.notes}</p>}
     </div>
   </div>
