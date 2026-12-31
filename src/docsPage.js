@@ -233,7 +233,7 @@ const API_CATALOG = [
         method: 'POST',
         path: '/api/horarios',
         auth: 'Campus (Admin / Coordenador)',
-        summary: 'Salva em lote as movimentações de cards na grade (drag-and-drop), validando interstício de 11h, permissão de curso do coordenador e gerando log de alterações.',
+        summary: 'Salva em lote as movimentações de cards na grade (drag-and-drop), validando interstício de 11h, permissão de curso do coordenador, cadastrando docentes faltantes em professores para o semestre e gerando log de alterações.',
         query: [],
         headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
         body: {
@@ -248,7 +248,7 @@ const API_CATALOG = [
                 }
             }
         },
-        response: { message: 'Horário atualizado com sucesso!' }
+        response: { message: 'Horário atualizado com sucesso!', novosProfessores: [] }
     },
     {
         category: 'Horários & Aulas',
@@ -300,7 +300,7 @@ const API_CATALOG = [
         method: 'POST',
         path: '/api/aula',
         auth: 'Campus (Membro)',
-        summary: 'Cria uma nova aula/card individual (aceita campos em português ou padrão FET).',
+        summary: 'Cria uma nova aula/card individual (aceita campos em português ou padrão FET). Cadastra automaticamente na coleção professores qualquer docente (separado por "+") ausente no semestre.',
         query: [],
         headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
         body: {
@@ -312,14 +312,14 @@ const API_CATALOG = [
             hora: '07:30 - 08:20',
             sala: 'Lab C'
         },
-        response: { message: 'Aula criada com sucesso!', id: '690b...', 'Students Sets': 'IIW2026A', Subject: 'Algoritmos' }
+        response: { message: 'Aula criada com sucesso!', id: '690b...', 'Students Sets': 'IIW2026A', Subject: 'Algoritmos', novosProfessores: [] }
     },
     {
         category: 'Horários & Aulas',
         method: 'POST',
         path: '/api/aula/lote',
         auth: 'Campus (Membro)',
-        summary: 'Cria uma mesma aula simultaneamente para múltiplas turmas.',
+        summary: 'Cria uma mesma aula simultaneamente para múltiplas turmas e cadastra automaticamente docentes faltantes na coleção professores do semestre.',
         query: [],
         headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
         body: {
@@ -331,24 +331,25 @@ const API_CATALOG = [
             Hour: '13:10 - 14:00',
             Room: 'Auditório'
         },
-        response: { message: '2 aulas criadas com sucesso.', detalhes: [] }
+        response: { message: '2 aulas criadas com sucesso.', detalhes: [], novosProfessores: [] }
     },
     {
         category: 'Horários & Aulas',
         method: 'PUT',
         path: '/api/aula/:id',
         auth: 'Campus (Membro)',
-        summary: 'Edita campos de uma aula existente (disciplina, professores, sala, dia, hora, turma) e gera log comparativo.',
+        summary: 'Edita campos de uma aula existente (disciplina, professores separados por "+", sala, dia, hora, turma), cadastra automaticamente docentes não registrados no semestre na coleção professores (preenchendo Comments com o e-mail de docentes_info se houver) e gera log comparativo.',
         query: [],
         headers: ['Authorization: Bearer <token>', 'X-Campus-Id: <slug>'],
         body: {
-            Subject: 'Algoritmos II',
-            Teachers: 'Vagner Simões Santos',
-            Room: 'Laboratório de Informatica C',
+            semestre: '2026.1',
+            Subject: 'Artes 3 - 221',
+            Teachers: 'Josiane Paula Maltauro+PSS Artes',
+            Room: 'Sala 3-2 / Espaço de Artes',
             Day: 'Terça-Feira',
-            Hour: '08:20 - 09:10'
+            Hour: '09:25 - 10:15'
         },
-        response: { message: 'Aula atualizada com sucesso.' }
+        response: { message: 'Aula atualizada com sucesso.', novosProfessores: ['PSS Artes'] }
     },
     {
         category: 'Horários & Aulas',

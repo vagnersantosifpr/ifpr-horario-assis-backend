@@ -159,12 +159,12 @@ export async function apiFetch<T = any>(
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/turmas` | Leitura Campus | Query: `semestre` (obrig.) | `string[]` com nomes das turmas. |
 | `GET` | `/api/horarios/:turma` | Leitura Campus | Query: `semestre` (obrig.) | Grade horária formatada da turma. |
-| `POST` | `/api/horarios` | Campus (Membro) | Body: `{ semestre, turma, columns, usuario? }` | Salva alterações da grade em lote e registra log. |
+| `POST` | `/api/horarios` | Campus (Membro) | Body: `{ semestre, grade: { columns }, usuario? }` | `200 { message, novosProfessores }` + log e auto-cadastro de docentes. |
 | `GET` | `/api/horarios-geral` | Campus (Membro) | Query: `semestre` (obrig.) | Todas as aulas do campus no semestre (para edição/listagem). |
 | `GET` | `/api/aulas-nao-alocadas/:turma` | Leitura Campus | Query: `semestre` (obrig.) | Atividades da turma ainda não alocadas na grade. |
-| `POST` | `/api/aula` | Campus (Membro) | Body: `{ semestre, turma, disciplina, professores, dia, hora, sala, ... }` | Cria aula individual. |
-| `POST` | `/api/aula/lote` | Campus (Membro) | Body: `{ semestre, aulas: [...] }` | Cria múltiplas aulas em lote. |
-| `PUT` | `/api/aula/:id` | Campus (Membro) | Query: `semestre` (obrig.) \| Body: campos (`Subject`, `Teachers`, `Room`, `Day`, `Hour`, etc.) | `200 { message }` + log automático. |
+| `POST` | `/api/aula` | Campus (Membro) | Body: `{ semestre, turma, disciplina, professores, dia, hora, sala, ... }` | `201 { message, id, ..., novosProfessores }` + auto-cadastro de docentes (`+`). |
+| `POST` | `/api/aula/lote` | Campus (Membro) | Body: `{ semestre, turmas: string[], Subject, Teachers, Day, Hour, Room, usuario? }` | `201 { message, detalhes, novosProfessores }` + auto-cadastro de docentes (`+`). |
+| `PUT` | `/api/aula/:id` | Campus (Membro) | Body: `{ semestre, Subject?, Teachers?, Room?, Day?, Hour?, ... }` | `200 { message, novosProfessores }` + log e auto-cadastro em `professores` (`{ Teacher, Comments, semestre, campusId }`). |
 | `DELETE` | `/api/aula/:id` | Campus (Membro) | Query: `semestre` \| Body: `{ usuario? }` | `200 { message }` + log automático. |
 | `GET` | `/api/professores` | Leitura Campus | Query: `semestre` (obrig.) | `string[]` com nomes dos docentes do semestre. |
 | `GET` | `/api/horarios/professor/:nome` | Leitura Campus | Query: `semestre` (obrig.) | Array de aulas do professor (busca com regex escapado). |

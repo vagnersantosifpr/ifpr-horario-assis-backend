@@ -430,6 +430,118 @@ function gerarResumoDetalhado(anterior, novo) {
     return alteracoes;
 }
 
+const IGNORED_TEACHER_KEYS = new Set([
+    '',
+    'adefinir',
+    'semprofessor',
+    'nenhum',
+    'na',
+    'tbd',
+    'null',
+    'undefined'
+]);
+
+function normalizeTeacherKey(value) {
+    return String(value || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+}
+
+function parseTeachersList(teachersInput) {
+    const rawItems = Array.isArray(teachersInput) ? teachersInput : [teachersInput];
+    const seen = new Set();
+    const result = [];
+
+    for (const item of rawItems) {
+        if (typeof item !== 'string') continue;
+        const parts = item.split('+');
+        for (const part of parts) {
+            const cleaned = part.trim().replace(/\s+/g, ' ').slice(0, 200);
+            const key = normalizeTeacherKey(cleaned);
+            if (!key || IGNORED_TEACHER_KEYS.has(key) || seen.has(key)) continue;
+            seen.add(key);
+            result.push(cleaned);
+        }
+    }
+
+    return result;
+}
+
+function sanitizeDocUpdateFields(obj) {
+    const clean = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return clean;
+    for (const [key, value] of Object.entries(obj)) {
+        if (key.startsWith('$') || key.includes('.')) continue;
+        if (key === 'id' || key === '_id' || key === 'campusId') continue;
+        clean[key] = value;
+    }
+    return clean;
+}
+
+/**
+ * Garante que todos os docentes informados estejam cadastrados na coleção 'professores'
+ * para o campusId e semestre específicos. Preenche Comments com o e-mail de docentes_info
+ * caso exista registro compatível no campus.
+ */
+async function ensureProfessoresCadastrados(database, campusId, semestre, teachersInput) {
+    if (!database || !campusId || !semestre || typeof semestre !== 'string') return [];
+    const nomes = parseTeachersList(teachersInput);
+    if (nomes.length === 0) return [];
+
+    const isAssis = campusId === ASSIS_CAMPUS_ID;
+    const scopeFilter = isAssis
+        ? { $or: [{ campusId: ASSIS_CAMPUS_ID }, { campusId: { $exists: false } }] }
+        : { campusId };
+
+    const existingDocs = await database.collection('professores').find({
+        semestre,
+        ...scopeFilter
+    }).toArray();
+
+    const existingKeys = new Set(existingDocs.map(d => normalizeTeacherKey(d.Teacher)));
+    const faltantes = nomes.filter(nome => !existingKeys.has(normalizeTeacherKey(nome)));
+    if (faltantes.length === 0) return [];
+
+    const infoDocs = await database.collection('docentes_info').find(scopeFilter).toArray();
+    const infoEmailMap = new Map();
+    for (const doc of infoDocs) {
+        const key = normalizeTeacherKey(doc.nome || doc.Teacher);
+        if (key && typeof doc.email === 'string' && doc.email.trim()) {
+            infoEmailMap.set(key, doc.email.trim());
+        }
+    }
+
+    const novosProfessores = [];
+    for (const nome of faltantes) {
+        const key = normalizeTeacherKey(nome);
+        const emailDocente = infoEmailMap.get(key) || '';
+        const upsertRes = await database.collection('professores').updateOne(
+            { campusId, semestre, Teacher: nome },
+            {
+                $setOnInsert: {
+                    Teacher: nome,
+                    Comments: emailDocente,
+                    semestre,
+                    campusId
+                }
+            },
+            { upsert: true }
+        );
+        if (upsertRes?.upsertedId || upsertRes?.upsertedCount > 0) {
+            novosProfessores.push(nome);
+            existingKeys.add(key);
+        }
+    }
+
+    if (novosProfessores.length > 0) {
+        console.log(`[Professores] Auto-cadastro em ${campusId}/${semestre}: ${novosProfessores.join(', ')}`);
+    }
+
+    return novosProfessores;
+}
+
 async function isSemestreValido(db, campusId, semestre) {
     if (!campusId || !semestre || typeof semestre !== 'string') return false;
 
@@ -1269,7 +1381,22 @@ app.post('/api/horarios', requireIfprAuth, requireCampusAccess, async (req, res)
             }
         }
 
-        res.status(200).json({ message: 'Horário atualizado com sucesso!' });
+        const professoresNaGrade = [];
+        for (const doc of estadoAnterior) {
+            if (typeof doc.Teachers === 'string') professoresNaGrade.push(doc.Teachers);
+        }
+        for (const columnId in grade.columns) {
+            const column = grade.columns[columnId];
+            if (column && Array.isArray(column.items)) {
+                for (const item of column.items) {
+                    const prof = item?.content?.Teachers || item?.content?.professores || item?.content?.professor;
+                    if (typeof prof === 'string') professoresNaGrade.push(prof);
+                }
+            }
+        }
+        const novosProfessores = await ensureProfessoresCadastrados(db, campusId, semestre, professoresNaGrade);
+
+        res.status(200).json({ message: 'Horário atualizado com sucesso!', novosProfessores });
     } catch (error) {
         console.error("\x1b[31m%s\x1b[0m", "[POST /api/horarios] Erro durante o salvamento:", error);
         res.status(500).json({ error: 'Ocorreu um erro interno ao salvar as alterações.' });
@@ -1529,35 +1656,46 @@ app.post('/api/aula', requireIfprAuth, requireCampusAccess, async (req, res) => 
         const hour = hora || outrosCampos.Hour || 'A definir';
         const room = sala || outrosCampos.Room || 'A definir';
 
-        if (!semestre) return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
-        if (!studentsSet || !subject || !teachers) {
+        if (typeof semestre !== 'string' || !semestre.trim()) {
+            return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
+        }
+        if (typeof studentsSet !== 'string' || !studentsSet.trim() ||
+            typeof subject !== 'string' || !subject.trim() ||
+            typeof teachers !== 'string' || !teachers.trim()) {
             return res.status(400).json({ error: 'Dados insuficientes para criar a aula. Semestre, turma, disciplina e professor são obrigatórios.' });
         }
 
-        const usuarioLogado = usuario || req.authUser.email || 'Sistema';
+        const safeOutros = sanitizeDocUpdateFields(outrosCampos);
+        const usuarioLogado = typeof usuario === 'string' && usuario.trim() ? usuario.trim() : (req.authUser.email || 'Sistema');
+        const semestreLimpo = semestre.trim();
 
         const novaAula = {
-            ...outrosCampos,
-            'Students Sets': studentsSet,
-            'Subject': subject,
-            'Teachers': teachers,
-            'Day': day,
-            'Hour': hour,
-            'Room': room,
-            'semestre': semestre,
+            ...safeOutros,
+            'Students Sets': studentsSet.trim(),
+            'Subject': subject.trim(),
+            'Teachers': teachers.trim(),
+            'Day': typeof day === 'string' && day.trim() ? day.trim() : 'A definir',
+            'Hour': typeof hour === 'string' && hour.trim() ? hour.trim() : 'A definir',
+            'Room': typeof room === 'string' && room.trim() ? room.trim() : 'A definir',
+            'semestre': semestreLimpo,
             'campusId': campusId
         };
 
         const result = await db.collection('horarios').insertOne(novaAula);
+        const novosProfessores = await ensureProfessoresCadastrados(db, campusId, semestreLimpo, novaAula['Teachers']);
 
         if (result.insertedId) {
+            const resumoAlteracoes = [`Aula de "${novaAula['Subject']}" para a turma ${novaAula['Students Sets']} foi CRIADA.`];
+            if (novosProfessores.length > 0) {
+                resumoAlteracoes.push(`Professor(es) cadastrado(s) automaticamente em ${semestreLimpo}: ${novosProfessores.join(', ')}.`);
+            }
             const logEntry = {
                 timestamp: new Date(),
                 usuario: usuarioLogado,
                 campusId,
-                turma: studentsSet,
-                semestre,
-                resumoAlteracoes: [`Aula de "${subject}" para a turma ${studentsSet} foi CRIADA.`],
+                turma: novaAula['Students Sets'],
+                semestre: semestreLimpo,
+                resumoAlteracoes,
                 estadoAnterior: null,
                 estadoNovo: { id: result.insertedId, ...novaAula }
             };
@@ -1569,7 +1707,8 @@ app.post('/api/aula', requireIfprAuth, requireCampusAccess, async (req, res) => 
 
         res.status(201).json({
             message: 'Aula criada com sucesso!',
-            ...aulaInserida
+            ...aulaInserida,
+            novosProfessores
         });
     } catch (error) {
         console.error("\x1b[31m%s\x1b[0m", "[POST /api/aula] Erro ao criar aula:", error);
@@ -1581,26 +1720,35 @@ app.post('/api/aula/lote', requireIfprAuth, requireCampusAccess, async (req, res
     const campusId = req.campusId;
     const { semestre, turmas, Subject, Teachers, Day, Hour, Room, usuario } = req.body;
 
-    if (!semestre) return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
+    if (!semestre || typeof semestre !== 'string' || !semestre.trim()) {
+        return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
+    }
     if (!turmas || !Array.isArray(turmas) || turmas.length === 0) {
         return res.status(400).json({ error: 'Uma lista de turmas é obrigatória para a operação em lote.' });
     }
     if (!db) return res.status(503).json({ error: 'Serviço indisponível.' });
 
     try {
-        const usuarioLogado = usuario || req.authUser.email || 'Sistema';
+        const semestreLimpo = semestre.trim();
+        const teachersLimpo = typeof Teachers === 'string' ? Teachers.trim() : '';
+        const usuarioLogado = typeof usuario === 'string' && usuario.trim() ? usuario.trim() : (req.authUser.email || 'Sistema');
         const resultados = [];
         const logs = [];
 
+        const novosProfessores = teachersLimpo
+            ? await ensureProfessoresCadastrados(db, campusId, semestreLimpo, teachersLimpo)
+            : [];
+
         for (const turma of turmas) {
+            if (typeof turma !== 'string' || !turma.trim()) continue;
             const novaAula = {
-                'Students Sets': turma,
-                'Subject': Subject,
-                'Teachers': Teachers,
-                'Day': Day || 'A definir',
-                'Hour': Hour || 'A definir',
-                'Room': Room || 'A definir',
-                'semestre': semestre,
+                'Students Sets': turma.trim(),
+                'Subject': typeof Subject === 'string' ? Subject.trim() : '',
+                'Teachers': teachersLimpo,
+                'Day': typeof Day === 'string' && Day.trim() ? Day.trim() : 'A definir',
+                'Hour': typeof Hour === 'string' && Hour.trim() ? Hour.trim() : 'A definir',
+                'Room': typeof Room === 'string' && Room.trim() ? Room.trim() : 'A definir',
+                'semestre': semestreLimpo,
                 'campusId': campusId
             };
 
@@ -1611,13 +1759,18 @@ app.post('/api/aula/lote', requireIfprAuth, requireCampusAccess, async (req, res
                 delete aulaCriada._id;
                 resultados.push(aulaCriada);
 
+                const resumoAlteracoes = [`Aula de "${novaAula['Subject']}" (Lote) criada.`];
+                if (novosProfessores.length > 0 && logs.length === 0) {
+                    resumoAlteracoes.push(`Professor(es) cadastrado(s) automaticamente em ${semestreLimpo}: ${novosProfessores.join(', ')}.`);
+                }
+
                 logs.push({
                     timestamp: new Date(),
                     usuario: usuarioLogado,
                     campusId,
-                    turma,
-                    semestre,
-                    resumoAlteracoes: [`Aula de "${Subject}" (Lote) criada.`],
+                    turma: novaAula['Students Sets'],
+                    semestre: semestreLimpo,
+                    resumoAlteracoes,
                     estadoAnterior: null,
                     estadoNovo: { id: result.insertedId, ...novaAula }
                 });
@@ -1630,7 +1783,8 @@ app.post('/api/aula/lote', requireIfprAuth, requireCampusAccess, async (req, res
 
         res.status(201).json({
             message: `${resultados.length} aulas criadas com sucesso.`,
-            detalhes: resultados
+            detalhes: resultados,
+            novosProfessores
         });
     } catch (error) {
         console.error("[POST /api/aula/lote] Erro:", error);
@@ -1750,44 +1904,74 @@ app.put('/api/aula/:id', requireIfprAuth, requireCampusAccess, async (req, res) 
     const { semestre, ...dadosAtualizados } = req.body;
     const { id } = req.params;
 
-    if (!semestre) return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
+    if (!semestre || typeof semestre !== 'string' || !semestre.trim()) {
+        return res.status(400).json({ error: 'Parâmetro de semestre é obrigatório.' });
+    }
     if (!ObjectId.isValid(id)) return res.status(400).json({ error: 'ID da aula inválido.' });
 
     try {
-        delete dadosAtualizados.id;
-        delete dadosAtualizados._id;
-        delete dadosAtualizados.campusId;
+        const semestreLimpo = semestre.trim();
+        const updatePayload = sanitizeDocUpdateFields(dadosAtualizados);
+
+        const stringFields = ['Students Sets', 'Subject', 'Teachers', 'Day', 'Hour', 'Room'];
+        for (const field of stringFields) {
+            if (field in updatePayload) {
+                if (typeof updatePayload[field] !== 'string') {
+                    return res.status(400).json({ error: `O campo '${field}' deve ser uma string.` });
+                }
+                updatePayload[field] = updatePayload[field].trim();
+            }
+        }
+
+        const professoresAlias = typeof updatePayload.professores === 'string' ? updatePayload.professores : undefined;
+        delete updatePayload.professores;
 
         const estadoAnterior = await db.collection('horarios').findOne({
             _id: new ObjectId(id),
             campusId,
-            semestre
+            semestre: semestreLimpo
         });
 
         if (!estadoAnterior) {
             return res.status(404).json({ error: 'Aula não encontrada para atualização neste campus e semestre.' });
         }
 
-        const resultado = await db.collection('horarios').updateOne(
-            { _id: new ObjectId(id), campusId, semestre },
-            { $set: dadosAtualizados }
+        const resultado = Object.keys(updatePayload).length > 0
+            ? await db.collection('horarios').updateOne(
+                { _id: new ObjectId(id), campusId, semestre: semestreLimpo },
+                { $set: updatePayload }
+            )
+            : { modifiedCount: 0 };
+
+        const professoresParaGarantir = updatePayload.Teachers ?? professoresAlias ?? estadoAnterior.Teachers;
+        const novosProfessores = await ensureProfessoresCadastrados(
+            db,
+            campusId,
+            semestreLimpo,
+            professoresParaGarantir
         );
 
-        if (resultado.modifiedCount > 0) {
-            const estadoNovo = { ...estadoAnterior, ...dadosAtualizados };
+        if (resultado.modifiedCount > 0 || novosProfessores.length > 0) {
+            const estadoNovo = { ...estadoAnterior, ...updatePayload };
+            const resumoAlteracoes = gerarResumoDetalhado(estadoAnterior, updatePayload);
+            if (novosProfessores.length > 0) {
+                resumoAlteracoes.push(
+                    `Professor(es) cadastrado(s) automaticamente em ${semestreLimpo}: ${novosProfessores.join(', ')}.`
+                );
+            }
             await db.collection('logs_alteracoes').insertOne({
                 timestamp: new Date(),
                 usuario: req.authUser.email || 'Administrador (Listagem)',
                 campusId,
                 turma: estadoNovo['Students Sets'],
-                semestre,
-                resumoAlteracoes: gerarResumoDetalhado(estadoAnterior, dadosAtualizados),
+                semestre: semestreLimpo,
+                resumoAlteracoes,
                 estadoAnterior,
                 estadoNovo
             });
         }
 
-        res.status(200).json({ message: 'Aula atualizada com sucesso.' });
+        res.status(200).json({ message: 'Aula atualizada com sucesso.', novosProfessores });
     } catch (error) {
         console.error("\x1b[31m%s\x1b[0m", "[PUT /api/aula/:id] Erro ao atualizar aula:", error);
         res.status(500).json({ error: 'Erro interno no servidor.' });
